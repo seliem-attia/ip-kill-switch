@@ -20,7 +20,9 @@ h2 { font-size: 15px; margin: 0 0 10px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
 .narrow { max-width: 520px; width: 100%; text-align: center; }
 .narrow .ipgrid { text-align: start; justify-content: center; }
-.shield { font-size: 40px; }
+.shield { color: var(--bad, #c62828); display: flex; justify-content: center; }
+.with-icon { display: flex; align-items: center; gap: 6px; }
+.icon { flex: none; }
 label { display: block; font-weight: 600; margin: 10px 0 4px; }
 label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
 input:not([type]), input[type=text], select {

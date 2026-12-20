@@ -22,7 +22,7 @@ WHAT’S NEW IN 2.4
 • Optional kill switch for all websites: block everything unless you are on your VPN’s IPs
 • Optional WebRTC leak protection
 • IP ranges (CIDR) for IPv4 and IPv6, exact domain matching including subdomains
-• Clear status: a green ✓ or red ! on the icon shows whether your IP is confirmed
+• Clear status: a green dot or a red ! on the icon shows whether your IP is confirmed
 • Fewer permissions: no more access to all websites
 • Available in English, Deutsch, فارسی, Русский and 日本語
 • Your rules from earlier versions are converted automatically

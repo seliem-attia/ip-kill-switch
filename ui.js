@@ -27,6 +27,27 @@ export function el(tag, props = {}, children = []) {
   return node;
 }
 
+// Own line icons (no emoji). Paths are fixed strings, never user data.
+const ICONS = {
+  lock: ['M7 11V8a5 5 0 0 1 10 0v3', 'M5 11h14v10H5z', 'M12 15v2'],
+  block: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M5.6 5.6l12.8 12.8']
+};
+
+export function icon(name, size = 16) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({
+    viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor',
+    'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: 'icon'
+  })) svg.setAttribute(k, v);
+  for (const d of ICONS[name]) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
 // Fills the status block (pill, IPv4, IPv6, last check).
 export function renderStatus(container, status) {
   container.replaceChildren();
@@ -37,7 +58,7 @@ export function renderStatus(container, status) {
   if (fresh) { pillClass = 'pill ok'; pillText = t('statusOk'); }
   else if (checking || !ipState?.ts) { pillClass = 'pill wait'; pillText = t('statusChecking'); }
   container.append(el('div', { class: pillClass, role: 'status', text: pillText }));
-  if (status.settings?.lockdown?.enabled) container.append(el('p', { class: 'muted', text: '🔒 ' + t('lockdownOn') }));
+  if (status.settings?.lockdown?.enabled) container.append(el('p', { class: 'muted with-icon' }, [icon('lock'), t('lockdownOn')]));
 
   const v6 = ipState?.v6?.length ? ipState.v6.join(', ') : t('none');
   const grid = el('dl', { class: 'ipgrid' }, [
