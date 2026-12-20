@@ -1,4 +1,6 @@
-import { localize, send, renderStatus, t } from './ui.js';
+import { localize, send, renderStatus, t, icon } from './ui.js';
+
+document.getElementById('shield').append(icon('block', 44));
 import { hostAllowed, isProtectedHost, safeHttpUrl } from './lib.js';
 
 const target = safeHttpUrl(new URLSearchParams(location.search).get('u'));

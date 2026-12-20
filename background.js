@@ -223,7 +223,7 @@ function updateBadge(now) {
     return;
   }
   const ok = isFresh(ipState, now) && lockdownPasses(settings, ipState, now);
-  chrome.action.setBadgeText({ text: ok ? '✓' : '!' });
+  chrome.action.setBadgeText({ text: ok ? ' ' : '!' }); // a plain space shows a small coloured dot
   chrome.action.setBadgeBackgroundColor({ color: ok ? '#1a7f37' : '#cf222e' });
   chrome.action.setTitle({ title: chrome.i18n.getMessage(ok ? 'badgeOk' : 'badgeUnknown') });
 }
