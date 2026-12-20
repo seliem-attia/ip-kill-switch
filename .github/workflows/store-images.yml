@@ -1,0 +1,42 @@
+name: Store images
+
+# Rebuilds the Chrome Web Store / README images from the real extension UI
+# whenever the extension changes, and commits them if they differ.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/store-images/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-images
+  cancel-in-progress: true
+
+jobs:
+  images:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright-core install chromium
+      - run: npm run store-images
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-images
+          path: dist/store-images.zip
+      - name: Commit changed images
+        run: |
+          if [ -n "$(git status --porcelain docs/store-images)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/store-images
+            git commit -m "Update store images"
+            git push
+          fi

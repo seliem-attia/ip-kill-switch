@@ -4,6 +4,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/*.test.js\"",
-    "build": "sh scripts/build-zip.sh"
+    "build": "sh scripts/build-zip.sh",
+    "store-images": "node scripts/store-images/generate.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
   }
 }
