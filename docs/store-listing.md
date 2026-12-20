@@ -50,7 +50,8 @@ IP Kill Switch is not a VPN and does not hide your IP. It protects only this Chr
 - privacy (optional, requested only when the user turns on WebRTC protection): stops WebRTC from revealing the real IP address.
 - Host permissions (api.ipify.org, api6.ipify.org, ipv4/ipv6.icanhazip.com, checkip.amazonaws.com, v4/v6.ident.me): read the user's public IP address.
 - Remote code: No.
-- Data collected: none.
+- Data usage: tick only "Location" (the extension reads the user's public IP address via public IP services; it is not sent to the developer).
+- Privacy policy URL: https://github.com/seliem-attia/ip-kill-switch/blob/main/PRIVACY.md
 
 ## Category
 
