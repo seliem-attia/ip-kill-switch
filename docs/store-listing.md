@@ -60,6 +60,10 @@ Keep “Workflow & Planning”, or consider “Privacy & Security” if availabl
 
 “guaranteed”, “anonymous”, “undetectable”, “protects against government surveillance”, “prevents all leaks”, or anything that suggests it is a VPN.
 
-## Screenshots for the store (1280×800)
+## Images for the store
 
-Use docs/screenshots/ as a base; they show only documentation example IPs.
+Ready in docs/store-images/ (only documentation example IPs):
+
+- Screenshots, 1280×800, in this order: 1-popup, 2-blocked, 3-killswitch, 4-settings, 5-open-source
+- Small promo tile, 440×280: promo-small-440x280
+- Marquee promo tile, 1400×560: promo-marquee-1400x560
