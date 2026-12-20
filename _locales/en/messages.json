@@ -200,5 +200,11 @@
   },
   "lockdownOn": {
     "message": "Kill switch for all websites is on"
+  },
+  "help5": {
+    "message": "If your network changes (Wi-Fi lost, VPN tunnel down, new address), protected websites are closed immediately and stay closed until a new check confirms your IP."
+  },
+  "help6": {
+    "message": "Tip: turn on Secure DNS so the websites you open are not visible to your internet provider through DNS lookups. Open chrome://settings/security, turn on “Use secure DNS” and choose your VPN provider's DNS or a trusted provider."
   }
 }

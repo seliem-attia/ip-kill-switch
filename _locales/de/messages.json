@@ -200,5 +200,11 @@
   },
   "lockdownOn": {
     "message": "Kill Switch für alle Websites ist an"
+  },
+  "help5": {
+    "message": "Ändert sich dein Netzwerk (WLAN weg, VPN-Tunnel getrennt, neue Adresse), werden geschützte Websites sofort gesperrt und bleiben zu, bis eine neue Prüfung deine IP bestätigt."
+  },
+  "help6": {
+    "message": "Tipp: Schalte „Sicheres DNS“ ein, damit dein Internetanbieter über DNS-Anfragen nicht sieht, welche Websites du öffnest. Öffne chrome://settings/security, aktiviere „Sicheres DNS verwenden“ und wähle das DNS deines VPN-Anbieters oder einen vertrauenswürdigen Anbieter."
   }
 }
