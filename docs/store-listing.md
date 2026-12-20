@@ -24,7 +24,7 @@ WHAT’S NEW IN 2.4
 • IP ranges (CIDR) for IPv4 and IPv6, exact domain matching including subdomains
 • Clear status: a green dot or a red ! on the icon shows whether your IP is confirmed
 • Fewer permissions: no more access to all websites
-• Available in English, Deutsch, فارسی, Русский and 日本語
+• Available in English, Deutsch, فارسی, Русский and 日本語; follows Chrome's language or pick one in the settings
 • Your rules from earlier versions are converted automatically
 
 PRIVACY

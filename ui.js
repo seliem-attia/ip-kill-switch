@@ -2,11 +2,38 @@
 // textContent; no user data ever goes through innerHTML.
 import { isFresh, rulePasses, lockdownPasses } from './lib.js';
 
-export const t = (key, subs) => chrome.i18n.getMessage(key, subs) || key;
+export const LANGUAGES = ['en', 'de', 'fa', 'ru', 'ja'];
+const RTL = ['fa'];
+
+// A language chosen in the settings overrides Chrome's UI language.
+let chosen = null; // { lang, messages }
+
+export async function loadLanguage() {
+  const { settings } = await chrome.storage.local.get('settings');
+  const lang = settings?.lang;
+  if (!LANGUAGES.includes(lang)) { chosen = null; return; }
+  const res = await fetch(chrome.runtime.getURL(`_locales/${lang}/messages.json`));
+  chosen = { lang, messages: await res.json() };
+}
+
+function fromChosen(key, subs) {
+  const entry = chosen?.messages[key];
+  if (!entry) return null;
+  const args = [].concat(subs ?? []).map(String);
+  let msg = entry.message;
+  for (const [name, ph] of Object.entries(entry.placeholders || {})) {
+    const value = ph.content.replace(/\$(\d)/g, (_, n) => args[n - 1] ?? '');
+    msg = msg.replace(new RegExp('\\$' + name + '\\$', 'gi'), () => value);
+  }
+  return msg.replace(/\$\$/g, '$');
+}
+
+export const t = (key, subs) => fromChosen(key, subs) ?? (chrome.i18n.getMessage(key, subs) || key);
 
 export function localize(root = document) {
-  document.documentElement.lang = chrome.i18n.getUILanguage();
-  document.documentElement.dir = chrome.i18n.getMessage('@@bidi_dir') || 'ltr';
+  const lang = chosen?.lang || chrome.i18n.getUILanguage();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = chosen ? (RTL.includes(chosen.lang) ? 'rtl' : 'ltr') : (chrome.i18n.getMessage('@@bidi_dir') || 'ltr');
   root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
 }

@@ -206,5 +206,11 @@
   },
   "help6": {
     "message": "Tipp: Schalte „Sicheres DNS“ ein, damit dein Internetanbieter über DNS-Anfragen nicht sieht, welche Websites du öffnest. Öffne chrome://settings/security, aktiviere „Sicheres DNS verwenden“ und wähle das DNS deines VPN-Anbieters oder einen vertrauenswürdigen Anbieter."
+  },
+  "settingLanguage": {
+    "message": "Sprache"
+  },
+  "langAuto": {
+    "message": "Automatisch (Sprache von Chrome, sonst Englisch)"
   }
 }

@@ -1,4 +1,4 @@
-import { localize, send, renderStatus, renderRules, setupRuleForm } from './ui.js';
+import { loadLanguage, localize, send, renderStatus, renderRules, setupRuleForm } from './ui.js';
 
 let status = null;
 
@@ -12,6 +12,7 @@ async function refresh() {
   });
 }
 
+await loadLanguage();
 localize();
 setupRuleForm(document.getElementById('rule-form'), () => status, refresh);
 document.getElementById('check-now').addEventListener('click', async e => {

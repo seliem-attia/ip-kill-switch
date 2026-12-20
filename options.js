@@ -1,4 +1,4 @@
-import { localize, send, renderStatus, renderRules, setupRuleForm, el, t, errorText } from './ui.js';
+import { LANGUAGES, loadLanguage, localize, send, renderStatus, renderRules, setupRuleForm, el, t, errorText } from './ui.js';
 
 let status = null;
 
@@ -24,6 +24,7 @@ async function refresh() {
   }
 }
 
+await loadLanguage();
 localize();
 setupRuleForm(document.getElementById('rule-form'), () => status, refresh);
 
@@ -122,4 +123,15 @@ document.getElementById('webrtc-enabled').addEventListener('change', async e => 
     await chrome.permissions.remove({ permissions: ['privacy'] }).catch(() => {});
   }
   refresh();
+});
+
+// ---------- Language ----------
+const langSelect = document.getElementById('lang-select');
+const NATIVE = { en: 'English', de: 'Deutsch', fa: 'فارسی', ru: 'Русский', ja: '日本語' };
+langSelect.append(el('option', { value: 'auto', text: t('langAuto') }));
+for (const code of LANGUAGES) langSelect.append(el('option', { value: code, text: NATIVE[code], lang: code }));
+chrome.storage.local.get('settings').then(({ settings }) => { langSelect.value = settings?.lang || 'auto'; });
+langSelect.addEventListener('change', async () => {
+  await send({ type: 'setSettings', settings: { lang: langSelect.value } });
+  location.reload();
 });
