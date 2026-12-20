@@ -4,12 +4,31 @@ A Chrome extension (Manifest V3) that opens chosen websites only while your publ
 
 [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/bebdbjlpnpmhhgmdbjdfmblnacihedme)
 
+<p>
+  <img src="docs/screenshots/popup.png" alt="Popup with confirmed IP and protected websites" width="300">
+  <img src="docs/screenshots/blocked.png" alt="Page shown when a protected website is blocked" width="480">
+</p>
+
+*Screenshots use documentation example addresses (203.0.113.0/24, 2001:db8::/32).*
+
 ## How it works
 
 - **Blocked by default.** Every protected website has a permanent block rule inside Chrome (`declarativeNetRequest`). It covers the domain and its subdomains and every request type: pages, frames, scripts, images, XHR/fetch and WebSockets. It survives browser restarts.
 - **Opened by a short lease.** Every 5 seconds the extension checks your public IP. Only while a fresh result (at most 15 seconds old) satisfies a website's rules does it add a temporary allow rule. Allow rules are session rules, so after a browser restart everything starts closed.
 - **Fails closed.** A failed check, a changed IP, a stale result or an unconfirmed IP removes the allow rules immediately. A watchdog alarm re-checks even if the service worker was asleep.
-- **IPv4 and IPv6.** IPv4 counts as confirmed only if at least two independent services agree. Any IPv6 address the connection has is checked too: in an “only while on” rule, an IPv6 address outside your list keeps the website blocked, so traffic cannot leave outside the VPN.
+- **IPv4 and IPv6.** An address counts as confirmed only if at least two independent services agree. Any IPv6 address the connection has is checked too: in an “only while on” rule, an IPv6 address outside your list keeps the website blocked, so traffic cannot leave outside the VPN. IPv6-only networks work as well.
+
+## Optional protections
+
+- **Kill switch for all websites.** Block every website unless you are on your trusted IPs (for example your VPN's range). The IP-check services stay reachable so the extension notices when the VPN is back, and blocked tabs reopen automatically.
+- **WebRTC leak protection.** Stops WebRTC from revealing your real IP outside the VPN (`webRTCIPHandlingPolicy = disable_non_proxied_udp`). It uses the optional `privacy` permission, which Chrome asks for only when you turn it on.
+- **Block log.** Off by default; kept in memory until Chrome closes.
+
+<img src="docs/screenshots/blocked-lockdown.png" alt="Kill switch for all websites blocking a page off the VPN" width="480">
+
+Settings page:
+
+<img src="docs/screenshots/options.png" alt="Settings page with rules, kill switch and help" width="480">
 
 ## Rules
 
@@ -34,14 +53,19 @@ Rules from version 2.3 are converted automatically on update.
 ## Limits
 
 - It protects only this Chrome profile. Incognito windows are covered only if you allow the extension there in `chrome://extensions`.
-- It does not protect other browsers or apps, DNS lookups outside Chrome or WebRTC.
+- It does not protect other browsers or apps or DNS lookups outside Chrome. WebRTC is covered only if you turn on the optional protection.
 - Detection is polling-based, so a few seconds can pass between a VPN drop and the next check.
 - Use it together with your VPN client's or operating system's kill switch, not instead of it.
 
 ## Development
 
 ```sh
-npm test            # unit tests for IP parsing, domain matching, policy and migration (Node 20+)
+npm test            # unit tests for IP parsing, domain matching, policy, kill switch and migration (Node 20+)
+```
+
+The extension has no runtime or build dependencies.
+
+```sh
 npm run build       # packs the extension into dist/ for the Chrome Web Store
 ```
 

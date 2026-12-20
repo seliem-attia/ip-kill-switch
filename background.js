@@ -1,7 +1,8 @@
 import {
   STALE_MS, parseIPv4, parseIPv6, isFresh, validateRule, migrateLegacyRules,
   protectedDomains, computeAllowedDomains, buildBlockRules, buildAllowRules,
-  isProtectedHost, hostAllowed
+  isProtectedHost, hostAllowed, lockdownPasses, validateLockdown,
+  buildLockdownBlockRule, buildLockdownAllowRule
 } from './lib.js';
 
 // How it works
@@ -30,8 +31,9 @@ const V6_SERVICES = [
 ];
 
 let rules = [];
-let settings = { log: false };
-let ipState = { v4: null, v6: [], ts: null };
+const DEFAULT_SETTINGS = { log: false, webrtc: false, lockdown: { enabled: false, ips: [] } };
+let settings = { ...DEFAULT_SETTINGS };
+let ipState = { v4: null, v6: [], v6Confirmed: null, ts: null };
 let allowedDomains = [];
 let checking = null;
 let pollTimer = null;
@@ -55,7 +57,8 @@ async function init() {
   }
   // The 2.3 block log stored visited domains with IPs. Remove it for privacy.
   await chrome.storage.local.remove(['rules', 'blockLog']);
-  settings = { log: false, ...(local.settings || {}) };
+  settings = { ...DEFAULT_SETTINGS, ...(local.settings || {}) };
+  await applyWebrtc();
 
   await syncBlockRules();
   await refreshAllows(); // closes everything if the stored IP result is stale
@@ -117,21 +120,27 @@ async function detectIPv4() {
 }
 
 // Every IPv6 address any service reports is kept, so a leak is not missed.
+// An address counts as confirmed (usable on IPv6-only networks) if two services agree.
 async function detectIPv6() {
   const answers = await Promise.all(V6_SERVICES.map(fetchOne));
   const seen = new Map();
   for (const a of answers) {
     const n = parseIPv6(a);
-    if (n !== null && !seen.has(n)) seen.set(n, a);
+    if (n === null) continue;
+    const entry = seen.get(n) || { ip: a, count: 0 };
+    entry.count++;
+    seen.set(n, entry);
   }
-  return [...seen.values()];
+  const entries = [...seen.values()];
+  const confirmed = entries.length === 1 && entries[0].count >= 2 ? entries[0].ip : null;
+  return { all: entries.map(e => e.ip), confirmed };
 }
 
 function check() {
   if (checking) return checking;
   checking = (async () => {
     const [v4, v6] = await Promise.all([detectIPv4(), detectIPv6()]);
-    ipState = { v4, v6, ts: Date.now() };
+    ipState = { v4, v6: v6.all, v6Confirmed: v6.confirmed, ts: Date.now() };
     await chrome.storage.session.set({ ipState }); // also keeps the worker awake
     await refreshAllows();
   })().finally(() => {
@@ -140,9 +149,11 @@ function check() {
   return checking;
 }
 
+const needsPolling = () => rules.length > 0 || !!settings.lockdown?.enabled;
+
 function schedulePoll(delay) {
   clearTimeout(pollTimer);
-  if (!rules.length && delay > 0) return;
+  if (!needsPolling() && delay > 0) return;
   pollTimer = setTimeout(async () => {
     try {
       await check();
@@ -150,7 +161,7 @@ function schedulePoll(delay) {
       console.error('IP check failed', e);
       await refreshAllows();
     } finally {
-      if (rules.length) schedulePoll(POLL_MS);
+      if (needsPolling()) schedulePoll(POLL_MS);
     }
   }, delay);
 }
@@ -161,7 +172,10 @@ async function doSyncBlockRules() {
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: existing.map(r => r.id),
-    addRules: buildBlockRules(protectedDomains(rules))
+    addRules: [
+      ...buildBlockRules(protectedDomains(rules)),
+      ...(settings.lockdown?.enabled ? [buildLockdownBlockRule()] : [])
+    ]
   });
 }
 
@@ -180,9 +194,11 @@ function syncBlockRules() {
 
 async function doRefreshAllows() {
   const now = Date.now();
-  const next = computeAllowedDomains(rules, ipState, now);
+  const next = computeAllowedDomains(rules, ipState, now, settings);
   const existing = await chrome.declarativeNetRequest.getSessionRules();
   const wanted = buildAllowRules(next, protectedDomains(rules));
+  const lockOpen = settings.lockdown?.enabled && lockdownPasses(settings, ipState, now);
+  if (lockOpen) wanted.push(buildLockdownAllowRule());
   if (JSON.stringify(existing.map(r => r.condition)) !== JSON.stringify(wanted.map(r => r.condition))) {
     await chrome.declarativeNetRequest.updateSessionRules({
       removeRuleIds: existing.map(r => r.id),
@@ -195,22 +211,46 @@ async function doRefreshAllows() {
 
   // Close again on time even if the next check hangs.
   clearTimeout(expiryTimer);
-  if (allowedDomains.length && ipState.ts) {
+  if ((allowedDomains.length || lockOpen) && ipState.ts) {
     expiryTimer = setTimeout(refreshAllows, Math.max(0, ipState.ts + STALE_MS - now) + 200);
   }
 }
 
 function updateBadge(now) {
-  if (!rules.length) {
+  if (!needsPolling()) {
     chrome.action.setBadgeText({ text: '' });
     chrome.action.setTitle({ title: chrome.i18n.getMessage('extName') });
     return;
   }
-  const ok = isFresh(ipState, now);
+  const ok = isFresh(ipState, now) && lockdownPasses(settings, ipState, now);
   chrome.action.setBadgeText({ text: ok ? '✓' : '!' });
   chrome.action.setBadgeBackgroundColor({ color: ok ? '#1a7f37' : '#cf222e' });
   chrome.action.setTitle({ title: chrome.i18n.getMessage(ok ? 'badgeOk' : 'badgeUnknown') });
 }
+
+// ---------- WebRTC ----------
+
+// Optional: stops WebRTC from revealing the real IP outside the VPN/proxy.
+// Needs the optional "privacy" permission, which the options page requests.
+async function applyWebrtc() {
+  if (!chrome.privacy?.network?.webRTCIPHandlingPolicy) return;
+  try {
+    if (settings.webrtc) {
+      await chrome.privacy.network.webRTCIPHandlingPolicy.set({ value: 'disable_non_proxied_udp' });
+    } else {
+      await chrome.privacy.network.webRTCIPHandlingPolicy.clear({});
+    }
+  } catch (e) {
+    console.error('WebRTC setting failed', e);
+  }
+}
+
+chrome.permissions.onRemoved.addListener(async perms => {
+  if (perms.permissions?.includes('privacy') && settings.webrtc) {
+    settings = { ...settings, webrtc: false };
+    await chrome.storage.local.set({ settings });
+  }
+});
 
 // ---------- Blocked page ----------
 
@@ -225,8 +265,8 @@ chrome.webNavigation.onErrorOccurred.addListener(async details => {
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   const host = url.hostname;
-  if (!isProtectedHost(host, rules)) return;
-  if (hostAllowed(host, rules, ipState, Date.now())) return; // blocked by something else
+  if (!isProtectedHost(host, rules) && !settings.lockdown?.enabled) return;
+  if (hostAllowed(host, rules, ipState, Date.now(), settings)) return; // blocked by something else
   if (settings.log) await addLog(host);
   chrome.tabs.update(details.tabId, {
     url: chrome.runtime.getURL('blocked.html') + '?u=' + encodeURIComponent(url.href)
@@ -281,11 +321,25 @@ async function handle(msg) {
       await saveRules(imported);
       return { ok: true };
     }
-    case 'setSettings':
-      settings = { ...settings, log: !!msg.settings?.log };
+    case 'setSettings': {
+      const next = { ...settings };
+      const input = msg.settings || {};
+      if ('log' in input) next.log = !!input.log;
+      if ('webrtc' in input) next.webrtc = !!input.webrtc;
+      if ('lockdown' in input) {
+        const v = validateLockdown(input.lockdown);
+        if (!v.ok) return v;
+        next.lockdown = v.lockdown;
+      }
+      settings = next;
       await chrome.storage.local.set({ settings });
       if (!settings.log) await chrome.storage.session.remove('log');
+      await applyWebrtc();
+      await syncBlockRules();
+      await refreshAllows();
+      schedulePoll(0);
       return { ok: true };
+    }
     case 'clearLog':
       await chrome.storage.session.remove('log');
       return { ok: true };

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {
   STALE_MS, parseIPv4, parseIPv6, parseCidr, ipInList, normalizeDomain, domainCovers,
   validateRule, migrateLegacyRules, rulePasses, hostAllowed, computeAllowedDomains,
-  buildBlockRules, buildAllowRules, safeHttpUrl, isFresh
+  buildBlockRules, buildAllowRules, safeHttpUrl, isFresh, lockdownPasses, validateLockdown
 } from '../lib.js';
 
 const NOW = 1_000_000;
-const state = (v4, v6 = [], age = 0) => ({ v4, v6, ts: NOW - age });
+const state = (v4, v6 = [], age = 0, v6Confirmed = null) => ({ v4, v6, v6Confirmed, ts: NOW - age });
 const rule = (domains, ips, mode) => validateRule({ domains, ips, mode }).rule;
 
 test('IPv4 parsing', () => {
@@ -94,7 +94,7 @@ test('allow rules exclude protected subdomains that are still closed', () => {
   const all = ['secret.x.com', 'x.com'];
   const allow = buildAllowRules(['x.com'], all);
   assert.deepEqual(allow[0].condition.excludedRequestDomains, ['secret.x.com']);
-  assert.equal(allow[0].priority, 2);
+  assert.equal(allow[0].priority, 4);
   const block = buildBlockRules(all);
   assert.equal(block.length, 2);
   assert.ok(block[0].condition.resourceTypes.includes('main_frame'));
@@ -121,4 +121,27 @@ test('helpers', () => {
   assert.equal(safeHttpUrl('javascript:alert(1)'), null);
   assert.equal(safeHttpUrl('https://a.com/x'), 'https://a.com/x');
   assert.ok(!isFresh(state(null), NOW));
+});
+
+test('IPv6-only networks work when two services confirm the IPv6 address', () => {
+  const r = rule('a.com', '2001:db8::/32', 'onlyOn');
+  const v6only = state(null, ['2001:db8::7'], 0, '2001:db8::7');
+  assert.ok(isFresh(v6only, NOW));
+  assert.ok(rulePasses(r, v6only, NOW));
+  assert.ok(!rulePasses(r, state(null, ['2001:db8::7'], 0, null), NOW), 'unconfirmed IPv6 alone is not enough');
+});
+
+test('global kill switch', () => {
+  const settings = { lockdown: { enabled: true, ips: ['203.0.113.0/24'] } };
+  assert.ok(lockdownPasses(settings, state('203.0.113.9'), NOW));
+  assert.ok(!lockdownPasses(settings, state('198.51.100.1'), NOW));
+  assert.ok(!lockdownPasses(settings, state(null), NOW));
+  assert.ok(lockdownPasses({}, state(null), NOW), 'off means passing');
+  const rules = [rule('a.com', '198.51.100.1', 'neverOn')];
+  assert.ok(!hostAllowed('a.com', rules, state('198.51.100.2'), NOW, settings), 'site rule cannot override kill switch');
+  assert.ok(!hostAllowed('unprotected.com', [], state('198.51.100.2'), NOW, settings));
+  assert.ok(hostAllowed('api.ipify.org', [], state(null), NOW, settings), 'IP services stay reachable');
+  assert.ok(hostAllowed('a.com', rules, state('203.0.113.9'), NOW, settings));
+  assert.equal(validateLockdown({ enabled: true, ips: '' }).ok, false);
+  assert.equal(validateLockdown({ enabled: false, ips: '' }).ok, true);
 });

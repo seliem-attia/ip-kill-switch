@@ -179,5 +179,26 @@
   },
   "deleteConfirm": {
     "message": "Delete this rule?"
+  },
+  "settingLockdown": {
+    "message": "Kill switch for all websites: block every website unless I am on these IPs"
+  },
+  "lockdownHelp": {
+    "message": "Enter your VPN's IP addresses or ranges. While your IP is not confirmed or is not one of them, Chrome blocks all websites. The IP-check services stay reachable so the extension notices when your VPN is back."
+  },
+  "btnSave": {
+    "message": "Save"
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "settingWebrtc": {
+    "message": "Stop WebRTC from revealing my real IP address (Chrome will ask for permission)"
+  },
+  "blockedReasonLockdown": {
+    "message": "The kill switch for all websites is on. Websites open only while your IP address is one of your trusted IPs. Right now it is not, or your IP could not be confirmed."
+  },
+  "lockdownOn": {
+    "message": "Kill switch for all websites is on"
   }
 }

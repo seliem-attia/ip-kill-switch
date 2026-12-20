@@ -217,18 +217,37 @@ export function migrateLegacyRules(oldRules) {
 
 // ---------- Policy ----------
 
-// ipState: { v4: string | null, v6: string[], ts: number | null }
+// Hosts of the IP-check services. The global kill switch never blocks them,
+// otherwise the extension could not find out when the VPN is back.
+export const IP_SERVICE_DOMAINS = ['ipify.org', 'icanhazip.com', 'checkip.amazonaws.com', 'ident.me'];
+
+// ipState: { v4: string | null, v6: string[], v6Confirmed: string | null, ts: number | null }
+// v4 and v6Confirmed are set only when two services agree. v6 lists every
+// IPv6 address any service saw, so a leak is never missed.
 export function isFresh(ipState, now) {
-  return !!(ipState && ipState.ts && now - ipState.ts <= STALE_MS && ipState.v4);
+  return !!(ipState && ipState.ts && now - ipState.ts <= STALE_MS && (ipState.v4 || ipState.v6Confirmed));
 }
 
-// A rule lets its sites open only with a fresh, confirmed IPv4.
+export function currentAddresses(ipState) {
+  return [ipState?.v4, ...(ipState?.v6 || [])].filter(Boolean);
+}
+
+// Global kill switch: every website is blocked unless all current addresses are
+// in settings.lockdown.ips. Returns true when it is off or passing.
+export function lockdownPasses(settings, ipState, now) {
+  const lock = settings?.lockdown;
+  if (!lock?.enabled) return true;
+  if (!isFresh(ipState, now)) return false;
+  return currentAddresses(ipState).every(a => ipInList(a, lock.ips));
+}
+
+// A rule lets its sites open only with a fresh, confirmed IP (v4, or v6 on IPv6-only networks).
 // onlyOn: every current address (IPv4 and any IPv6) must be in the list.
 //         An IPv6 address outside the list counts as a leak, so the site stays closed.
 // neverOn: no current address may be in the list.
 export function rulePasses(rule, ipState, now) {
   if (!isFresh(ipState, now)) return false;
-  const addresses = [ipState.v4, ...(ipState.v6 || [])].filter(Boolean);
+  const addresses = currentAddresses(ipState);
   if (rule.mode === 'onlyOn') return addresses.every(a => ipInList(a, rule.ips));
   if (rule.mode === 'neverOn') return !addresses.some(a => ipInList(a, rule.ips));
   return false;
@@ -240,8 +259,9 @@ export function protectedDomains(rules) {
   return [...set].sort();
 }
 
-// A host may load only if every rule that covers it passes.
-export function hostAllowed(host, rules, ipState, now) {
+// A host may load only if the global kill switch passes and every rule that covers it passes.
+export function hostAllowed(host, rules, ipState, now, settings) {
+  if (!lockdownPasses(settings, ipState, now) && !IP_SERVICE_DOMAINS.some(d => domainCovers(d, host))) return false;
   const relevant = (rules || []).filter(r => r.domains.some(d => domainCovers(d, host)));
   if (!relevant.length) return true;
   return relevant.every(r => rulePasses(r, ipState, now));
@@ -251,15 +271,49 @@ export function isProtectedHost(host, rules) {
   return (rules || []).some(r => r.domains.some(d => domainCovers(d, host)));
 }
 
-export function computeAllowedDomains(rules, ipState, now) {
-  return protectedDomains(rules).filter(d => hostAllowed(d, rules, ipState, now));
+export function computeAllowedDomains(rules, ipState, now, settings) {
+  return protectedDomains(rules).filter(d => hostAllowed(d, rules, ipState, now, settings));
+}
+
+// Rule priorities: 1 kill-switch block, 2 kill-switch allow, 3 site block, 4 site allow.
+export const LOCKDOWN_RULE_ID = 100000;
+
+export function buildLockdownBlockRule() {
+  return {
+    id: LOCKDOWN_RULE_ID,
+    priority: 1,
+    action: { type: 'block' },
+    condition: { excludedRequestDomains: IP_SERVICE_DOMAINS, resourceTypes: ALL_RESOURCE_TYPES }
+  };
+}
+
+export function buildLockdownAllowRule() {
+  return {
+    id: LOCKDOWN_RULE_ID,
+    priority: 2,
+    action: { type: 'allow' },
+    condition: { resourceTypes: ALL_RESOURCE_TYPES }
+  };
+}
+
+export function validateLockdown(input) {
+  const enabled = !!input?.enabled;
+  const ips = [];
+  for (const raw of splitList(input?.ips)) {
+    const s = raw.trim();
+    if (!s) continue;
+    if (!parseCidr(s)) return { ok: false, error: 'invalidIP' };
+    if (!ips.includes(s)) ips.push(s);
+  }
+  if (enabled && !ips.length) return { ok: false, error: 'invalidIP' };
+  return { ok: true, lockdown: { enabled, ips } };
 }
 
 // One permanent block rule per protected domain (covers its subdomains too).
 export function buildBlockRules(domains) {
   return domains.map((d, i) => ({
     id: i + 1,
-    priority: 1,
+    priority: 3,
     action: { type: 'block' },
     condition: { requestDomains: [d], resourceTypes: ALL_RESOURCE_TYPES }
   }));
@@ -274,7 +328,7 @@ export function buildAllowRules(allowedDomains, allDomains) {
     const excluded = allDomains.filter(e => e !== d && e.endsWith('.' + d) && !allowed.has(e));
     const condition = { requestDomains: [d], resourceTypes: ALL_RESOURCE_TYPES };
     if (excluded.length) condition.excludedRequestDomains = excluded;
-    return { id: i + 1, priority: 2, action: { type: 'allow' }, condition };
+    return { id: i + 1, priority: 4, action: { type: 'allow' }, condition };
   });
 }
 

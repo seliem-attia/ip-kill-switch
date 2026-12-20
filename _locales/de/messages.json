@@ -179,5 +179,26 @@
   },
   "deleteConfirm": {
     "message": "Diese Regel löschen?"
+  },
+  "settingLockdown": {
+    "message": "Kill Switch für alle Websites: jede Website sperren, außer ich bin über diese IPs verbunden"
+  },
+  "lockdownHelp": {
+    "message": "Trage die IP-Adressen oder Bereiche deines VPN ein. Solange deine IP nicht bestätigt ist oder nicht dazugehört, sperrt Chrome alle Websites. Die IP-Prüfdienste bleiben erreichbar, damit die Erweiterung merkt, wenn dein VPN wieder steht."
+  },
+  "btnSave": {
+    "message": "Speichern"
+  },
+  "saved": {
+    "message": "Gespeichert."
+  },
+  "settingWebrtc": {
+    "message": "Verhindern, dass WebRTC meine echte IP-Adresse verrät (Chrome fragt nach der Berechtigung)"
+  },
+  "blockedReasonLockdown": {
+    "message": "Der Kill Switch für alle Websites ist an. Websites öffnen nur, solange deine IP-Adresse zu deinen vertrauten IPs gehört. Das ist gerade nicht der Fall, oder deine IP konnte nicht bestätigt werden."
+  },
+  "lockdownOn": {
+    "message": "Kill Switch für alle Websites ist an"
   }
 }

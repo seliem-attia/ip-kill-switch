@@ -12,6 +12,9 @@
     "webNavigation",
     "alarms"
   ],
+  "optional_permissions": [
+    "privacy"
+  ],
   "host_permissions": [
     "https://api.ipify.org/*",
     "https://api6.ipify.org/*",

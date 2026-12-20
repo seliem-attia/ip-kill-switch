@@ -179,5 +179,26 @@
   },
   "deleteConfirm": {
     "message": "このルールを削除しますか？"
+  },
+  "settingLockdown": {
+    "message": "すべてのサイトのキルスイッチ：この IP で接続していないときは、すべてのサイトをブロックする"
+  },
+  "lockdownHelp": {
+    "message": "VPN の IP アドレスまたは範囲を入力してください。IP が確認できないとき、またはそのいずれでもないとき、Chrome はすべてのサイトをブロックします。VPN の再接続を検知できるよう、IP 確認サービスにはアクセスできます。"
+  },
+  "btnSave": {
+    "message": "保存"
+  },
+  "saved": {
+    "message": "保存しました。"
+  },
+  "settingWebrtc": {
+    "message": "WebRTC による実際の IP アドレスの漏えいを防ぐ（Chrome が許可を求めます）"
+  },
+  "blockedReasonLockdown": {
+    "message": "すべてのサイトのキルスイッチがオンです。IP アドレスが信頼できる IP のいずれかであるときだけサイトが開きます。今はそうではないか、IP を確認できませんでした。"
+  },
+  "lockdownOn": {
+    "message": "すべてのサイトのキルスイッチがオンです"
   }
 }

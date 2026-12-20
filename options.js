@@ -75,3 +75,51 @@ fileInput.addEventListener('change', async () => {
 chrome.storage.session.onChanged.addListener(refresh);
 refresh();
 setInterval(refresh, 2000);
+
+// ---------- Global kill switch ----------
+const lockForm = document.getElementById('lockdown-form');
+const lockMsg = document.getElementById('lockdown-msg');
+let lockFilled = false;
+
+function fillLockdown() {
+  if (lockFilled || !status) return;
+  lockFilled = true;
+  document.getElementById('lockdown-enabled').checked = !!status.settings.lockdown?.enabled;
+  document.getElementById('lockdown-ips').value = (status.settings.lockdown?.ips || []).join(', ');
+  document.getElementById('webrtc-enabled').checked = !!status.settings.webrtc;
+}
+setInterval(fillLockdown, 200);
+
+document.getElementById('lockdown-use-ip').addEventListener('click', () => {
+  const s = status?.ipState;
+  if (!s || !(s.v4 || s.v6Confirmed)) { lockMsg.textContent = t('errNoCurrentIP'); lockMsg.className = 'form-msg error'; return; }
+  const input = document.getElementById('lockdown-ips');
+  const current = input.value.split(',').map(x => x.trim()).filter(Boolean);
+  for (const ip of [s.v4, ...(s.v6 || [])]) if (ip && !current.includes(ip)) current.push(ip);
+  input.value = current.join(', ');
+});
+
+lockForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const res = await send({ type: 'setSettings', settings: { lockdown: {
+    enabled: document.getElementById('lockdown-enabled').checked,
+    ips: document.getElementById('lockdown-ips').value
+  } } });
+  lockMsg.textContent = res?.ok ? t('saved') : errorText(res?.error);
+  lockMsg.className = res?.ok ? 'form-msg success' : 'form-msg error';
+  refresh();
+});
+
+// ---------- WebRTC ----------
+document.getElementById('webrtc-enabled').addEventListener('change', async e => {
+  const box = e.target;
+  if (box.checked) {
+    const granted = await chrome.permissions.request({ permissions: ['privacy'] });
+    if (!granted) { box.checked = false; return; }
+    await send({ type: 'setSettings', settings: { webrtc: true } });
+  } else {
+    await send({ type: 'setSettings', settings: { webrtc: false } });
+    await chrome.permissions.remove({ permissions: ['privacy'] }).catch(() => {});
+  }
+  refresh();
+});

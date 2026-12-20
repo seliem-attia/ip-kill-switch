@@ -1,6 +1,6 @@
 // Helpers shared by popup, options and blocked page. Everything is built with
 // textContent; no user data ever goes through innerHTML.
-import { isFresh, rulePasses } from './lib.js';
+import { isFresh, rulePasses, lockdownPasses } from './lib.js';
 
 export const t = (key, subs) => chrome.i18n.getMessage(key, subs) || key;
 
@@ -36,8 +36,8 @@ export function renderStatus(container, status) {
   let pillText = t('statusUnknown');
   if (fresh) { pillClass = 'pill ok'; pillText = t('statusOk'); }
   else if (checking || !ipState?.ts) { pillClass = 'pill wait'; pillText = t('statusChecking'); }
-  if (!rules.length && fresh) pillText = t('statusOk');
   container.append(el('div', { class: pillClass, role: 'status', text: pillText }));
+  if (status.settings?.lockdown?.enabled) container.append(el('p', { class: 'muted', text: '🔒 ' + t('lockdownOn') }));
 
   const v6 = ipState?.v6?.length ? ipState.v6.join(', ') : t('none');
   const grid = el('dl', { class: 'ipgrid' }, [
@@ -59,7 +59,7 @@ export function renderRules(list, status, onDelete) {
     return;
   }
   for (const rule of rules) {
-    const open = rulePasses(rule, ipState, now);
+    const open = rulePasses(rule, ipState, now) && lockdownPasses(status.settings, ipState, now);
     list.append(el('li', { class: 'rule' }, [
       el('div', { class: 'rule-head' }, [
         el('strong', { class: 'mono', dir: 'ltr', text: rule.domains.join(', ') }),
@@ -88,7 +88,7 @@ export function setupRuleForm(form, getStatus, refresh) {
   const msg = form.querySelector('.form-msg');
   form.querySelector('#use-ip').addEventListener('click', () => {
     const s = getStatus();
-    if (!s || !isFresh(s.ipState, Date.now())) { msg.textContent = t('errNoCurrentIP'); msg.className = 'form-msg error'; return; }
+    if (!s || !isFresh(s.ipState, s.now)) { msg.textContent = t('errNoCurrentIP'); msg.className = 'form-msg error'; return; }
     const ips = form.querySelector('#ips');
     const current = ips.value.split(',').map(x => x.trim()).filter(Boolean);
     for (const ip of [s.ipState.v4, ...(s.ipState.v6 || [])]) if (ip && !current.includes(ip)) current.push(ip);
