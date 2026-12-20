@@ -4,12 +4,10 @@ A Chrome extension (Manifest V3) that opens chosen websites only while your publ
 
 [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/bebdbjlpnpmhhgmdbjdfmblnacihedme)
 
-<p>
-  <img src="docs/screenshots/popup.png" alt="Popup with confirmed IP and protected websites" width="300">
-  <img src="docs/screenshots/blocked.png" alt="Page shown when a protected website is blocked" width="480">
-</p>
+![Open sensitive websites only on your VPN](docs/store-images/1-popup.jpg)
+![Blocked the moment your VPN drops](docs/store-images/2-blocked.jpg)
 
-*Screenshots use documentation example addresses (203.0.113.0/24, 2001:db8::/32).*
+*These are the same images as in the Chrome Web Store. They are generated from the real extension UI with documentation example addresses (203.0.113.0/24, 2001:db8::/32) and rebuilt automatically when the code changes.*
 
 ## How it works
 
@@ -25,11 +23,11 @@ A Chrome extension (Manifest V3) that opens chosen websites only while your publ
 - **WebRTC leak protection.** Stops WebRTC from revealing your real IP outside the VPN (`webRTCIPHandlingPolicy = disable_non_proxied_udp`). It uses the optional `privacy` permission, which Chrome asks for only when you turn it on.
 - **Block log.** Off by default; kept in memory until Chrome closes.
 
-<img src="docs/screenshots/blocked-lockdown.png" alt="Kill switch for all websites blocking a page off the VPN" width="480">
+![A kill switch for every website](docs/store-images/3-killswitch.jpg)
 
-Settings page:
+![IPv4, IPv6 and WebRTC settings](docs/store-images/4-settings.jpg)
 
-<img src="docs/screenshots/options.png" alt="Settings page with rules, kill switch and help" width="480">
+![Open source](docs/store-images/5-open-source.jpg)
 
 ## Rules
 
@@ -65,10 +63,11 @@ Rules from version 2.3 are converted automatically on update.
 npm test            # unit tests for IP parsing, domain matching, policy, kill switch and migration (Node 20+)
 ```
 
-The extension has no runtime or build dependencies.
+The extension has no runtime dependencies. The only dev dependency is playwright-core, used to generate the store images.
 
 ```sh
 npm run build       # packs the extension into dist/ for the Chrome Web Store
+npm run store-images  # rebuilds docs/store-images and dist/store-images.zip (needs `npm ci` and `npx playwright-core install chromium`)
 ```
 
 Load it unpacked: open `chrome://extensions`, enable Developer mode, click **Load unpacked** and select this folder.
