@@ -1,0 +1,183 @@
+{
+  "extName": {
+    "message": "IP Kill Switch – Website Blocker"
+  },
+  "extDescription": {
+    "message": "VPN または信頼できる IP で接続しているときだけ、選んだサイトを開きます。確認できないときはブロックし、IPv4 と IPv6 を確認します。"
+  },
+  "statusOk": {
+    "message": "IP を確認済み"
+  },
+  "statusUnknown": {
+    "message": "IP を確認できません。保護されたサイトはブロック中です。"
+  },
+  "statusChecking": {
+    "message": "確認中…"
+  },
+  "statusNoRules": {
+    "message": "保護されたサイトはまだありません"
+  },
+  "ipv4": {
+    "message": "IPv4"
+  },
+  "ipv6": {
+    "message": "IPv6"
+  },
+  "none": {
+    "message": "なし"
+  },
+  "notConfirmed": {
+    "message": "未確認"
+  },
+  "lastCheck": {
+    "message": "最終確認：$SEC$ 秒前",
+    "placeholders": {
+      "sec": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnCheckNow": {
+    "message": "今すぐ確認"
+  },
+  "addTitle": {
+    "message": "サイトを保護する"
+  },
+  "domainsLabel": {
+    "message": "サイト（カンマ区切り）"
+  },
+  "domainsPlaceholder": {
+    "message": "example.com, news.example.org"
+  },
+  "modeLabel": {
+    "message": "これらのサイトをいつ開きますか？"
+  },
+  "modeOnlyOn": {
+    "message": "この IP で接続しているときだけ（例：VPN）"
+  },
+  "modeNeverOn": {
+    "message": "この IP で接続しているときは開かない（例：自宅の回線）"
+  },
+  "ipsLabel": {
+    "message": "IP アドレスまたは範囲（カンマ区切り）"
+  },
+  "ipsPlaceholder": {
+    "message": "203.0.113.7, 2001:db8::/32"
+  },
+  "btnUseCurrentIP": {
+    "message": "現在の IP を使う"
+  },
+  "btnAdd": {
+    "message": "追加"
+  },
+  "rulesTitle": {
+    "message": "保護されたサイト"
+  },
+  "rulesEmpty": {
+    "message": "保護されたサイトはまだありません。"
+  },
+  "ruleOpen": {
+    "message": "現在開ける"
+  },
+  "ruleBlocked": {
+    "message": "現在ブロック中"
+  },
+  "ruleOnlyOn": {
+    "message": "開ける IP："
+  },
+  "ruleNeverOn": {
+    "message": "ブロックする IP："
+  },
+  "btnDelete": {
+    "message": "削除"
+  },
+  "errInvalidDomain": {
+    "message": "有効なサイトを 1 つ以上入力してください（例：example.com）。"
+  },
+  "errInvalidIP": {
+    "message": "有効な IP アドレスまたは範囲を入力してください（例：203.0.113.7、10.0.0.0/8）。"
+  },
+  "errNoCurrentIP": {
+    "message": "現在の IP はまだ確認できていません。少し待つか「今すぐ確認」を押してください。"
+  },
+  "errGeneric": {
+    "message": "エラーが発生しました：$ERR$",
+    "placeholders": {
+      "err": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkSettings": {
+    "message": "設定とヘルプ"
+  },
+  "settingsTitle": {
+    "message": "設定"
+  },
+  "settingLog": {
+    "message": "ブロックした閲覧を記録する（Chrome を閉じるまでのみ保存）"
+  },
+  "logTitle": {
+    "message": "ブロック記録"
+  },
+  "logEmpty": {
+    "message": "記録はありません。"
+  },
+  "btnClearLog": {
+    "message": "記録を消去"
+  },
+  "btnExport": {
+    "message": "ルールを書き出す"
+  },
+  "btnImport": {
+    "message": "ルールを読み込む"
+  },
+  "importDone": {
+    "message": "ルールを読み込みました。"
+  },
+  "importFailed": {
+    "message": "読み込みに失敗しました：有効なルールが含まれていません。"
+  },
+  "helpTitle": {
+    "message": "仕組みと制限"
+  },
+  "help1": {
+    "message": "保護されたサイトは Chrome 自体によって常にブロックされます。5 秒ごとに繰り返す確認で、公開 IP アドレスがルールに一致すると確認できている間だけ開きます。確認に失敗したとき、IP が変わったとき、IP を確認できないときは、すぐに再びブロックされます。"
+  },
+  "help2": {
+    "message": "接続に IPv6 アドレスもあり、それが「この IP のときだけ」ルールに含まれていない場合、通信が VPN の外に出ないよう、サイトはブロックされたままになります。"
+  },
+  "help3": {
+    "message": "制限：保護されるのはこの Chrome プロファイルだけです。シークレット ウィンドウは chrome://extensions で許可した場合のみ対象です。他のブラウザやアプリは保護されず、VPN が切れてから次の確認まで数秒かかることがあります。VPN 自体のキルスイッチの代わりではなく、併用してください。"
+  },
+  "help4": {
+    "message": "IP アドレスを調べるため、拡張機能は公開サービス（ipify.org、icanhazip.com、ident.me、checkip.amazonaws.com）に問い合わせます。通常のウェブサイトと同様に、これらのサービスにはあなたの IP アドレスが見えます。それ以外は送信されず、拡張機能はデータを収集しません。"
+  },
+  "blockedTitle": {
+    "message": "このサイトはブロックされています"
+  },
+  "blockedReason": {
+    "message": "IP Kill Switch がこのサイトを保護しています。現在の IP アドレスがルールに一致するときだけ開きます。今は一致していないか、IP を確認できませんでした。"
+  },
+  "blockedSite": {
+    "message": "サイト"
+  },
+  "blockedWaiting": {
+    "message": "IP が再び一致すると、このページは自動的にサイトを開きます。"
+  },
+  "btnOpenSite": {
+    "message": "サイトを開く"
+  },
+  "badgeOk": {
+    "message": "IP Kill Switch：IP を確認済み"
+  },
+  "badgeUnknown": {
+    "message": "IP Kill Switch：IP を確認できません。保護されたサイトはブロック中です"
+  },
+  "added": {
+    "message": "ルールを追加しました。"
+  },
+  "deleteConfirm": {
+    "message": "このルールを削除しますか？"
+  }
+}

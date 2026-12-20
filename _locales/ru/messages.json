@@ -1,0 +1,183 @@
+{
+  "extName": {
+    "message": "IP Kill Switch – Website Blocker"
+  },
+  "extDescription": {
+    "message": "Открывает выбранные сайты только через ваш VPN или доверенный IP. При сомнении блокирует, проверяет IPv4 и IPv6."
+  },
+  "statusOk": {
+    "message": "IP подтверждён"
+  },
+  "statusUnknown": {
+    "message": "IP не подтверждён. Защищённые сайты заблокированы."
+  },
+  "statusChecking": {
+    "message": "Проверка…"
+  },
+  "statusNoRules": {
+    "message": "Защищённых сайтов пока нет"
+  },
+  "ipv4": {
+    "message": "IPv4"
+  },
+  "ipv6": {
+    "message": "IPv6"
+  },
+  "none": {
+    "message": "нет"
+  },
+  "notConfirmed": {
+    "message": "не подтверждён"
+  },
+  "lastCheck": {
+    "message": "Последняя проверка: $SEC$ с назад",
+    "placeholders": {
+      "sec": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnCheckNow": {
+    "message": "Проверить сейчас"
+  },
+  "addTitle": {
+    "message": "Защитить сайт"
+  },
+  "domainsLabel": {
+    "message": "Сайты (через запятую)"
+  },
+  "domainsPlaceholder": {
+    "message": "example.com, news.example.org"
+  },
+  "modeLabel": {
+    "message": "Когда эти сайты должны открываться?"
+  },
+  "modeOnlyOn": {
+    "message": "Только с этих IP (например, мой VPN)"
+  },
+  "modeNeverOn": {
+    "message": "Никогда с этих IP (например, домашний интернет)"
+  },
+  "ipsLabel": {
+    "message": "IP-адреса или диапазоны (через запятую)"
+  },
+  "ipsPlaceholder": {
+    "message": "203.0.113.7, 2001:db8::/32"
+  },
+  "btnUseCurrentIP": {
+    "message": "Взять текущий IP"
+  },
+  "btnAdd": {
+    "message": "Добавить"
+  },
+  "rulesTitle": {
+    "message": "Защищённые сайты"
+  },
+  "rulesEmpty": {
+    "message": "Защищённых сайтов пока нет."
+  },
+  "ruleOpen": {
+    "message": "сейчас открыт"
+  },
+  "ruleBlocked": {
+    "message": "сейчас заблокирован"
+  },
+  "ruleOnlyOn": {
+    "message": "Открывается только с"
+  },
+  "ruleNeverOn": {
+    "message": "Блокируется с"
+  },
+  "btnDelete": {
+    "message": "Удалить"
+  },
+  "errInvalidDomain": {
+    "message": "Введите хотя бы один корректный сайт, например example.com."
+  },
+  "errInvalidIP": {
+    "message": "Введите корректные IP-адреса или диапазоны, например 203.0.113.7 или 10.0.0.0/8."
+  },
+  "errNoCurrentIP": {
+    "message": "Ваш текущий IP ещё не подтверждён. Подождите немного или нажмите «Проверить сейчас»."
+  },
+  "errGeneric": {
+    "message": "Произошла ошибка: $ERR$",
+    "placeholders": {
+      "err": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkSettings": {
+    "message": "Настройки и справка"
+  },
+  "settingsTitle": {
+    "message": "Настройки"
+  },
+  "settingLog": {
+    "message": "Вести журнал заблокированных посещений (хранится только до закрытия Chrome)"
+  },
+  "logTitle": {
+    "message": "Журнал блокировок"
+  },
+  "logEmpty": {
+    "message": "Записей нет."
+  },
+  "btnClearLog": {
+    "message": "Очистить журнал"
+  },
+  "btnExport": {
+    "message": "Экспорт правил"
+  },
+  "btnImport": {
+    "message": "Импорт правил"
+  },
+  "importDone": {
+    "message": "Правила импортированы."
+  },
+  "importFailed": {
+    "message": "Ошибка импорта: файл не содержит корректных правил."
+  },
+  "helpTitle": {
+    "message": "Как это работает и ограничения"
+  },
+  "help1": {
+    "message": "Защищённые сайты всегда заблокированы самим Chrome. Они открываются, только пока свежая проверка, повторяемая каждые 5 секунд, подтверждает, что ваш публичный IP соответствует правилам. Если проверка не удалась, IP изменился или его не удаётся подтвердить, сайты сразу снова блокируются."
+  },
+  "help2": {
+    "message": "Если у вашего подключения есть ещё и IPv6-адрес, которого нет в правиле «только с», сайт остаётся заблокированным, чтобы трафик не ушёл в обход VPN."
+  },
+  "help3": {
+    "message": "Ограничения: защищается только этот профиль Chrome, а окна инкогнито — только если вы разрешили там расширение в chrome://extensions. Другие браузеры и приложения не защищены, и между обрывом VPN и следующей проверкой может пройти несколько секунд. Используйте расширение вместе с kill switch вашего VPN, а не вместо него."
+  },
+  "help4": {
+    "message": "Чтобы узнать ваш IP-адрес, расширение обращается к публичным сервисам (ipify.org, icanhazip.com, ident.me, checkip.amazonaws.com). Как и любой сайт, они видят ваш IP-адрес. Больше ничего не передаётся, и расширение не собирает данные."
+  },
+  "blockedTitle": {
+    "message": "Этот сайт заблокирован"
+  },
+  "blockedReason": {
+    "message": "IP Kill Switch защищает этот сайт. Он открывается, только когда ваш текущий IP-адрес соответствует правилам. Сейчас это не так, или ваш IP не удалось подтвердить."
+  },
+  "blockedSite": {
+    "message": "Сайт"
+  },
+  "blockedWaiting": {
+    "message": "Эта страница автоматически откроет сайт, как только ваш IP снова будет соответствовать правилам."
+  },
+  "btnOpenSite": {
+    "message": "Открыть сайт"
+  },
+  "badgeOk": {
+    "message": "IP Kill Switch: IP подтверждён"
+  },
+  "badgeUnknown": {
+    "message": "IP Kill Switch: IP не подтверждён, защищённые сайты заблокированы"
+  },
+  "added": {
+    "message": "Правило добавлено."
+  },
+  "deleteConfirm": {
+    "message": "Удалить это правило?"
+  }
+}

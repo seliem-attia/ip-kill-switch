@@ -1,25 +1,29 @@
 {
   "manifest_version": 3,
-  "name": "IP Kill Switch – Website Blocker",
-  "version": "2.3",
-  "description": "Block or allow domains based on your current or user-defined IP addresses",
+  "name": "__MSG_extName__",
+  "short_name": "IP Kill Switch",
+  "version": "2.4",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "minimum_chrome_version": "116",
   "permissions": [
     "declarativeNetRequest",
     "storage",
-    "webNavigation"
+    "webNavigation",
+    "alarms"
   ],
   "host_permissions": [
-    "<all_urls>"
-  ],
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "run_at": "document_start"
-    }
+    "https://api.ipify.org/*",
+    "https://api6.ipify.org/*",
+    "https://ipv4.icanhazip.com/*",
+    "https://ipv6.icanhazip.com/*",
+    "https://checkip.amazonaws.com/*",
+    "https://v4.ident.me/*",
+    "https://v6.ident.me/*"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "action": {
     "default_popup": "popup.html",
@@ -34,11 +38,5 @@
     "48": "icon48.png",
     "128": "icon128.png"
   },
-  "options_page": "options.html",
-  "web_accessible_resources": [
-    {
-      "resources": ["blocked.html", "blocked.css", "blocked.js"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  "options_page": "options.html"
 }

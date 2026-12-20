@@ -1,0 +1,183 @@
+{
+  "extName": {
+    "message": "IP Kill Switch – Website Blocker"
+  },
+  "extDescription": {
+    "message": "Open chosen websites only while you are on your VPN or another trusted IP. Fail-closed, checks IPv4 and IPv6."
+  },
+  "statusOk": {
+    "message": "IP confirmed"
+  },
+  "statusUnknown": {
+    "message": "IP not confirmed. Protected websites are blocked."
+  },
+  "statusChecking": {
+    "message": "Checking…"
+  },
+  "statusNoRules": {
+    "message": "No protected websites yet"
+  },
+  "ipv4": {
+    "message": "IPv4"
+  },
+  "ipv6": {
+    "message": "IPv6"
+  },
+  "none": {
+    "message": "none"
+  },
+  "notConfirmed": {
+    "message": "not confirmed"
+  },
+  "lastCheck": {
+    "message": "Last check: $SEC$ s ago",
+    "placeholders": {
+      "sec": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnCheckNow": {
+    "message": "Check now"
+  },
+  "addTitle": {
+    "message": "Protect a website"
+  },
+  "domainsLabel": {
+    "message": "Websites (comma-separated)"
+  },
+  "domainsPlaceholder": {
+    "message": "example.com, news.example.org"
+  },
+  "modeLabel": {
+    "message": "When should these websites open?"
+  },
+  "modeOnlyOn": {
+    "message": "Only while I am on these IPs (e.g. my VPN)"
+  },
+  "modeNeverOn": {
+    "message": "Never while I am on these IPs (e.g. my home connection)"
+  },
+  "ipsLabel": {
+    "message": "IP addresses or ranges (comma-separated)"
+  },
+  "ipsPlaceholder": {
+    "message": "203.0.113.7, 2001:db8::/32"
+  },
+  "btnUseCurrentIP": {
+    "message": "Use my current IP"
+  },
+  "btnAdd": {
+    "message": "Add"
+  },
+  "rulesTitle": {
+    "message": "Protected websites"
+  },
+  "rulesEmpty": {
+    "message": "No protected websites yet."
+  },
+  "ruleOpen": {
+    "message": "open now"
+  },
+  "ruleBlocked": {
+    "message": "blocked now"
+  },
+  "ruleOnlyOn": {
+    "message": "Opens only on"
+  },
+  "ruleNeverOn": {
+    "message": "Blocked on"
+  },
+  "btnDelete": {
+    "message": "Delete"
+  },
+  "errInvalidDomain": {
+    "message": "Please enter at least one valid website, e.g. example.com."
+  },
+  "errInvalidIP": {
+    "message": "Please enter valid IP addresses or ranges, e.g. 203.0.113.7 or 10.0.0.0/8."
+  },
+  "errNoCurrentIP": {
+    "message": "Your current IP is not confirmed yet. Wait a moment or press “Check now”."
+  },
+  "errGeneric": {
+    "message": "Something went wrong: $ERR$",
+    "placeholders": {
+      "err": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkSettings": {
+    "message": "Settings & help"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "settingLog": {
+    "message": "Keep a log of blocked visits (stored only until Chrome closes)"
+  },
+  "logTitle": {
+    "message": "Block log"
+  },
+  "logEmpty": {
+    "message": "No entries."
+  },
+  "btnClearLog": {
+    "message": "Clear log"
+  },
+  "btnExport": {
+    "message": "Export rules"
+  },
+  "btnImport": {
+    "message": "Import rules"
+  },
+  "importDone": {
+    "message": "Rules imported."
+  },
+  "importFailed": {
+    "message": "Import failed: the file does not contain valid rules."
+  },
+  "helpTitle": {
+    "message": "How it works and its limits"
+  },
+  "help1": {
+    "message": "Protected websites are always blocked by Chrome itself. They open only while a fresh check, repeated every 5 seconds, confirms that your public IP address matches your rules. If a check fails, your IP changes, or the IP cannot be confirmed, they are blocked again at once."
+  },
+  "help2": {
+    "message": "If your connection also has an IPv6 address that is not part of an “only while on” rule, the website stays blocked, so that traffic cannot leave outside your VPN."
+  },
+  "help3": {
+    "message": "Limits: it protects only this Chrome profile, and incognito windows only if you allow the extension there in chrome://extensions. It does not protect other browsers or apps, and a few seconds can pass between a VPN drop and the next check. Use it together with your VPN’s own kill switch, not instead of it."
+  },
+  "help4": {
+    "message": "To learn your IP address the extension asks public services (ipify.org, icanhazip.com, ident.me, checkip.amazonaws.com). Like any website, they see your IP address. Nothing else is sent, and the extension collects no data."
+  },
+  "blockedTitle": {
+    "message": "This website is blocked"
+  },
+  "blockedReason": {
+    "message": "IP Kill Switch protects this website. It opens only when your current IP address matches your rules. Right now it does not, or your IP could not be confirmed."
+  },
+  "blockedSite": {
+    "message": "Website"
+  },
+  "blockedWaiting": {
+    "message": "This page opens the website automatically as soon as your IP matches again."
+  },
+  "btnOpenSite": {
+    "message": "Open website"
+  },
+  "badgeOk": {
+    "message": "IP Kill Switch: IP confirmed"
+  },
+  "badgeUnknown": {
+    "message": "IP Kill Switch: IP not confirmed, protected websites are blocked"
+  },
+  "added": {
+    "message": "Rule added."
+  },
+  "deleteConfirm": {
+    "message": "Delete this rule?"
+  }
+}

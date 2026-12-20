@@ -1,0 +1,183 @@
+{
+  "extName": {
+    "message": "IP Kill Switch – Website Blocker"
+  },
+  "extDescription": {
+    "message": "سایت‌های انتخابی را فقط با VPN یا IP مورد اعتماد شما باز می‌کند. در صورت تردید مسدود می‌کند؛ IPv4 و IPv6 را بررسی می‌کند."
+  },
+  "statusOk": {
+    "message": "IP تأیید شد"
+  },
+  "statusUnknown": {
+    "message": "IP تأیید نشد. وب‌سایت‌های محافظت‌شده مسدود هستند."
+  },
+  "statusChecking": {
+    "message": "در حال بررسی…"
+  },
+  "statusNoRules": {
+    "message": "هنوز وب‌سایت محافظت‌شده‌ای وجود ندارد"
+  },
+  "ipv4": {
+    "message": "IPv4"
+  },
+  "ipv6": {
+    "message": "IPv6"
+  },
+  "none": {
+    "message": "ندارد"
+  },
+  "notConfirmed": {
+    "message": "تأیید نشده"
+  },
+  "lastCheck": {
+    "message": "آخرین بررسی: $SEC$ ثانیه پیش",
+    "placeholders": {
+      "sec": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnCheckNow": {
+    "message": "اکنون بررسی کن"
+  },
+  "addTitle": {
+    "message": "محافظت از یک وب‌سایت"
+  },
+  "domainsLabel": {
+    "message": "وب‌سایت‌ها (با کاما جدا کنید)"
+  },
+  "domainsPlaceholder": {
+    "message": "example.com, news.example.org"
+  },
+  "modeLabel": {
+    "message": "این وب‌سایت‌ها چه زمانی باز شوند؟"
+  },
+  "modeOnlyOn": {
+    "message": "فقط وقتی با این IPها متصل هستم (مثلاً VPN من)"
+  },
+  "modeNeverOn": {
+    "message": "هرگز وقتی با این IPها متصل هستم (مثلاً اینترنت خانه)"
+  },
+  "ipsLabel": {
+    "message": "آدرس‌ها یا محدوده‌های IP (با کاما جدا کنید)"
+  },
+  "ipsPlaceholder": {
+    "message": "203.0.113.7, 2001:db8::/32"
+  },
+  "btnUseCurrentIP": {
+    "message": "استفاده از IP فعلی من"
+  },
+  "btnAdd": {
+    "message": "افزودن"
+  },
+  "rulesTitle": {
+    "message": "وب‌سایت‌های محافظت‌شده"
+  },
+  "rulesEmpty": {
+    "message": "هنوز وب‌سایت محافظت‌شده‌ای وجود ندارد."
+  },
+  "ruleOpen": {
+    "message": "اکنون باز"
+  },
+  "ruleBlocked": {
+    "message": "اکنون مسدود"
+  },
+  "ruleOnlyOn": {
+    "message": "فقط باز می‌شود با"
+  },
+  "ruleNeverOn": {
+    "message": "مسدود می‌شود با"
+  },
+  "btnDelete": {
+    "message": "حذف"
+  },
+  "errInvalidDomain": {
+    "message": "لطفاً حداقل یک وب‌سایت معتبر وارد کنید، مثلاً example.com."
+  },
+  "errInvalidIP": {
+    "message": "لطفاً آدرس‌ها یا محدوده‌های IP معتبر وارد کنید، مثلاً 203.0.113.7 یا 10.0.0.0/8."
+  },
+  "errNoCurrentIP": {
+    "message": "IP فعلی شما هنوز تأیید نشده است. کمی صبر کنید یا «اکنون بررسی کن» را بزنید."
+  },
+  "errGeneric": {
+    "message": "خطایی رخ داد: $ERR$",
+    "placeholders": {
+      "err": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkSettings": {
+    "message": "تنظیمات و راهنما"
+  },
+  "settingsTitle": {
+    "message": "تنظیمات"
+  },
+  "settingLog": {
+    "message": "ثبت بازدیدهای مسدودشده (فقط تا بسته شدن Chrome نگهداری می‌شود)"
+  },
+  "logTitle": {
+    "message": "گزارش مسدودسازی"
+  },
+  "logEmpty": {
+    "message": "موردی وجود ندارد."
+  },
+  "btnClearLog": {
+    "message": "پاک کردن گزارش"
+  },
+  "btnExport": {
+    "message": "خروجی گرفتن از قوانین"
+  },
+  "btnImport": {
+    "message": "وارد کردن قوانین"
+  },
+  "importDone": {
+    "message": "قوانین وارد شدند."
+  },
+  "importFailed": {
+    "message": "وارد کردن ناموفق بود: فایل قوانین معتبری ندارد."
+  },
+  "helpTitle": {
+    "message": "نحوه کار و محدودیت‌ها"
+  },
+  "help1": {
+    "message": "وب‌سایت‌های محافظت‌شده همیشه توسط خود Chrome مسدود هستند. آن‌ها فقط تا زمانی باز می‌شوند که یک بررسی تازه، که هر ۵ ثانیه تکرار می‌شود، تأیید کند IP عمومی شما با قوانین‌تان مطابقت دارد. اگر بررسی ناموفق باشد، IP شما تغییر کند یا قابل تأیید نباشد، بلافاصله دوباره مسدود می‌شوند."
+  },
+  "help2": {
+    "message": "اگر اتصال شما یک آدرس IPv6 هم داشته باشد که در قانون «فقط با» نیست، وب‌سایت مسدود می‌ماند تا ترافیک خارج از VPN شما ارسال نشود."
+  },
+  "help3": {
+    "message": "محدودیت‌ها: فقط همین پروفایل Chrome محافظت می‌شود و پنجره‌های ناشناس فقط اگر افزونه را در chrome://extensions برای آن‌ها مجاز کرده باشید. مرورگرها و برنامه‌های دیگر محافظت نمی‌شوند و بین قطع شدن VPN و بررسی بعدی ممکن است چند ثانیه بگذرد. از این افزونه همراه با kill switch خود VPN استفاده کنید، نه به جای آن."
+  },
+  "help4": {
+    "message": "افزونه برای دانستن آدرس IP شما از سرویس‌های عمومی (ipify.org، icanhazip.com، ident.me، checkip.amazonaws.com) سؤال می‌کند. این سرویس‌ها مانند هر وب‌سایت دیگری آدرس IP شما را می‌بینند. چیز دیگری ارسال نمی‌شود و افزونه هیچ داده‌ای جمع‌آوری نمی‌کند."
+  },
+  "blockedTitle": {
+    "message": "این وب‌سایت مسدود است"
+  },
+  "blockedReason": {
+    "message": "IP Kill Switch از این وب‌سایت محافظت می‌کند. این وب‌سایت فقط وقتی باز می‌شود که آدرس IP فعلی شما با قوانین‌تان مطابقت داشته باشد. اکنون این‌طور نیست، یا IP شما قابل تأیید نبود."
+  },
+  "blockedSite": {
+    "message": "وب‌سایت"
+  },
+  "blockedWaiting": {
+    "message": "این صفحه به‌محض اینکه IP شما دوباره مطابقت داشته باشد، وب‌سایت را به‌طور خودکار باز می‌کند."
+  },
+  "btnOpenSite": {
+    "message": "باز کردن وب‌سایت"
+  },
+  "badgeOk": {
+    "message": "IP Kill Switch: IP تأیید شد"
+  },
+  "badgeUnknown": {
+    "message": "IP Kill Switch: IP تأیید نشد، وب‌سایت‌های محافظت‌شده مسدود هستند"
+  },
+  "added": {
+    "message": "قانون افزوده شد."
+  },
+  "deleteConfirm": {
+    "message": "این قانون حذف شود؟"
+  }
+}

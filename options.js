@@ -1,121 +1,77 @@
-function setUpOptions(data) {
-  document.getElementById('current-ip').textContent = data.ip || 'Unknown';
-  const content = document.getElementById('content');
-  content.innerHTML = data.rules.map((rule, i) => `
-    <div>
-      <p><strong>IPv4 (comma-separated)</strong><br>
-        <input class="ip-input" value="${rule.ip}" data-index="${i}"></p>
-      <p><strong>Domain</strong><br>
-        <input class="domain-input" value="${rule.domain}" data-index="${i}"></p>
-      <p><strong>Mode</strong><br>
-        <select class="mode-select" data-index="${i}">
-          <option value="block" ${rule.mode === 'block' ? 'selected' : ''}>Block</option>
-          <option value="allow" ${rule.mode === 'allow' ? 'selected' : ''}>Allow Only</option>
-        </select></p>
-      <button class="delete-btn" data-index="${i}">Delete</button>
-    </div>
-  `).join('');
+import { localize, send, renderStatus, renderRules, setupRuleForm, el, t, errorText } from './ui.js';
 
-  const blockLog = document.createElement('div');
-  blockLog.innerHTML = '<h3>Block Log</h3><ul id="block-log"></ul>';
-  document.querySelector('.container').appendChild(blockLog);
-  const logList = document.getElementById('block-log');
-  logList.innerHTML = '';
-  (data.log || []).slice().reverse().forEach(entry => {
-    const domain = getHostFromURL(entry.domain);
-    const li = document.createElement('li');
-    li.innerHTML = `<strong>${entry.time}</strong>${domain} blocked at ${entry.ip}`;
-    logList.appendChild(li);
+let status = null;
+
+async function refresh() {
+  status = await send({ type: 'getStatus' });
+  if (!status) return;
+  renderStatus(document.getElementById('status'), status);
+  renderRules(document.getElementById('rules'), status, async id => {
+    await send({ type: 'deleteRule', id });
+    refresh();
   });
-}
-
-function fetchData() {
-  chrome.runtime.sendMessage({ type: 'getData' }, (response) => {
-    if (response) {
-      setUpOptions(response);
-    } else {
-      console.error('No response from background script');
-    }
-  });
-}
-
-fetchData();
-setInterval(fetchData, 10000);
-
-document.getElementById('add').addEventListener('click', () => {
-  const content = document.getElementById('content');
-  const index = content.children.length;
-  content.insertAdjacentHTML('beforeend', `
-    <div>
-      <p><strong>IPv4 (comma-separated)</strong><br>
-        <input class="ip-input" data-index="${index}"></p>
-      <p><strong>Domain</strong><br>
-        <input class="domain-input" data-index="${index}"></p>
-      <p><strong>Mode</strong><br>
-        <select class="mode-select" data-index="${index}">
-          <option value="block">Block</option>
-          <option value="allow">Allow Only</option>
-        </select></p>
-      <button class="delete-btn" data-index="${index}">Delete</button>
-    </div>
-  `);
-});
-
-document.getElementById('save').addEventListener('click', () => {
-  const ips = document.getElementsByClassName('ip-input');
-  const domains = document.getElementsByClassName('domain-input');
-  const modes = document.getElementsByClassName('mode-select');
-  const newRules = [];
-
-  for (let i = 0; i < ips.length; i++) {
-    const ip = ips[i].value.trim();
-    const domain = domains[i].value.trim();
-    const mode = modes[i].value;
-    if (ip && domain && ip.split(',').every(ip => isIPv4(ip.replace('!', '')))) {
-      newRules.push({ ip, domain, mode });
-    }
+  const logEnabled = document.getElementById('log-enabled');
+  logEnabled.checked = !!status.settings.log;
+  document.getElementById('log-card').hidden = !status.settings.log;
+  const log = document.getElementById('log');
+  log.replaceChildren();
+  if (!status.log.length) log.append(el('li', { class: 'muted', text: t('logEmpty') }));
+  for (const entry of status.log.slice().reverse()) {
+    log.append(el('li', {}, [
+      el('span', { class: 'muted', text: new Date(entry.t).toLocaleTimeString() + ' ' }),
+      el('span', { class: 'mono', dir: 'ltr', text: entry.d })
+    ]));
   }
-
-  chrome.runtime.sendMessage({ type: 'updateRules', rules: newRules }, (response) => {
-    if (response.success) {
-      fetchData();
-      alert('Rules saved!');
-    } else {
-      alert('Error: ' + response.error);
-    }
-  });
-});
-
-function isIPv4(ip) {
-  return /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(ip);
 }
 
-function getHostFromURL(url) {
-  if (!url) return 'N/A';
+localize();
+setupRuleForm(document.getElementById('rule-form'), () => status, refresh);
+
+document.getElementById('check-now').addEventListener('click', async e => {
+  e.target.disabled = true;
+  await send({ type: 'checkNow' });
+  e.target.disabled = false;
+  refresh();
+});
+
+document.getElementById('log-enabled').addEventListener('change', async e => {
+  await send({ type: 'setSettings', settings: { log: e.target.checked } });
+  refresh();
+});
+
+document.getElementById('clear-log').addEventListener('click', async () => {
+  await send({ type: 'clearLog' });
+  refresh();
+});
+
+document.getElementById('export').addEventListener('click', () => {
+  const data = JSON.stringify({ version: 1, rules: status?.rules || [] }, null, 2);
+  const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  const a = el('a', { href: url, download: 'ip-kill-switch-rules.json' });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+const fileInput = document.getElementById('import-file');
+document.getElementById('import').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', async () => {
+  const msg = document.getElementById('import-msg');
+  const file = fileInput.files[0];
+  fileInput.value = '';
+  if (!file) return;
   try {
-    let cleanUrl = url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-    cleanUrl = cleanUrl.replace(/^www\./, '');
-    return cleanUrl || 'N/A';
-  } catch (e) {
-    console.error('Fehler beim Parsen der URL:', url, e);
-    return url || 'N/A';
+    const parsed = JSON.parse(await file.text());
+    const rules = Array.isArray(parsed) ? parsed : parsed.rules;
+    const res = await send({ type: 'importRules', rules });
+    msg.textContent = res?.ok ? t('importDone') : t('importFailed') + ' ' + errorText(res?.error);
+    msg.className = res?.ok ? 'form-msg success' : 'form-msg error';
+  } catch {
+    msg.textContent = t('importFailed');
+    msg.className = 'form-msg error';
   }
-}
-
-document.getElementById('content').addEventListener('click', (e) => {
-  if (e.target.classList.contains('delete-btn')) {
-    const index = parseInt(e.target.dataset.index);
-    chrome.runtime.sendMessage({ type: 'getData' }, (response) => {
-      if (response && response.rules) {
-        const updatedRules = response.rules.filter((_, i) => i !== index);
-        chrome.runtime.sendMessage({ type: 'updateRules', rules: updatedRules }, (deleteResponse) => {
-          if (deleteResponse.success) {
-            fetchData();
-          } else {
-            alert('Failed to delete rule');
-          }
-        });
-      }
-    });
-  }
+  refresh();
 });
+
+chrome.storage.session.onChanged.addListener(refresh);
+refresh();
+setInterval(refresh, 2000);

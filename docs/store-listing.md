@@ -1,0 +1,53 @@
+# Chrome Web Store listing (draft for 2.4)
+
+## Short description (max 132 characters, set in _locales/*/messages.json → extDescription)
+
+Open chosen websites only while you are on your VPN or another trusted IP. Fail-closed, checks IPv4 and IPv6.
+
+## Detailed description
+
+IP Kill Switch keeps chosen websites closed unless your connection is the one you trust.
+
+Add the websites you want to protect and the IP addresses of your VPN (one click: “Use my current IP”). The websites then open only while the extension confirms that you are on those IPs. If your VPN drops, your IP changes, or your IP cannot be confirmed, the websites are blocked again within seconds, before anything else loads.
+
+WHY PEOPLE USE IT
+• Make sure sensitive websites never load over your real connection when the VPN disconnects
+• Keep work or account logins tied to one network
+• Block distracting or risky sites on certain connections
+
+WHAT’S NEW IN 2.4
+• Blocked by default: Chrome itself blocks protected sites, including all their requests, scripts and connections. They open only after a fresh IP check passes.
+• Closes on any doubt: a failed check, a changed IP or an unconfirmed IP closes protected sites immediately. After a browser restart everything starts closed.
+• IPv6 aware: if your connection has an IPv6 address outside your VPN range, protected sites stay closed.
+• IP ranges (CIDR) for IPv4 and IPv6, exact domain matching including subdomains
+• Clear status: a green ✓ or red ! on the icon shows whether your IP is confirmed
+• Fewer permissions: no more access to all websites
+• Available in English, Deutsch, فارسی, Русский and 日本語
+• Your rules from earlier versions are converted automatically
+
+PRIVACY
+• No account, no tracking, no data collection. Your rules stay on your device.
+• To learn your IP address, the extension asks public IP services (ipify.org, icanhazip.com, ident.me, checkip.amazonaws.com). Like any website, they see your IP address. Nothing else is sent.
+• Open source: https://github.com/seliem-attia/ip-kill-switch
+
+PLEASE NOTE
+IP Kill Switch is not a VPN and does not hide your IP. It protects only this Chrome profile (incognito only if you allow it), not other browsers or apps. A few seconds can pass between a VPN drop and the next check. Use it together with your VPN’s own kill switch.
+
+## Privacy tab (Data usage)
+
+- Single purpose: Blocks or opens user-chosen websites depending on the user's current public IP address.
+- declarativeNetRequest: blocks the websites the user chose and opens them while the IP check passes.
+- webNavigation: detects when a protected page was blocked, to show an explanation page.
+- storage: saves the user's rules and settings locally.
+- alarms: re-checks the IP regularly so protection does not lapse.
+- Host permissions (api.ipify.org, api6.ipify.org, ipv4/ipv6.icanhazip.com, checkip.amazonaws.com, v4/v6.ident.me): read the user's public IP address.
+- Remote code: No.
+- Data collected: none.
+
+## Category
+
+Keep “Workflow & Planning”, or consider “Privacy & Security” if available for the listing.
+
+## Wording to avoid
+
+“guaranteed”, “anonymous”, “undetectable”, “protects against government surveillance”, “prevents all leaks”, or anything that suggests it is a VPN.
