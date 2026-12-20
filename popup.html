@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>IP Kill Switch – Website Blocker</title>
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <h2>IP Kill Switch</h2>
+    <p>Current IPv4: <span id="current-ip">Loading...</span></br>
+    Seconds since last IP Fetch: <span id="last-fetch-time">Never</span></p>
+    
+    <div class="rule-form">
+      <input type="text" id="ip-input" placeholder="IPv4 (e.g., 192.168.1.1, !10.0.0.1)">
+      <input type="text" id="domain-input" placeholder="Domain (e.g., example.com)">
+      <select id="mode-select">
+        <option value="block">Block access from this IP</option>
+        <option value="allow">Allow access only from this IP</option>
+      </select>
+      <button id="add-rule">Add Rule</button>
+    </div>
+    
+    <div class="rules-section">
+      <h3>Saved Rules</h3>
+      <ul id="rules-list"></ul>
+    </div>
+    
+    <div class="spacer"></div>
+    
+    <div class="log-section">
+      <h3>Block Log</h3>
+      <ul id="block-log"></ul>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

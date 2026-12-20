@@ -1,0 +1,177 @@
+body {
+    width: 100vw; /* Full viewport width */
+    height: 100vh; /* Full viewport height */
+    padding: 20px;
+    margin: 0;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    background: #fafafa;
+    color: #000000;
+    line-height: 1.6;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative; /* For absolute positioning of rule-section */
+    overflow: hidden; /* Prevent scrollbars */
+  }
+  
+  .container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    text-align: center;
+    max-width: 600px; /* Constrain like original popup */
+    width: 100%;
+  }
+  
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #000000;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+  
+  h1:hover {
+    color: #333333;
+  }
+  
+  .funny-message {
+    margin: 0;
+    font-size: 1.2rem;
+    color: #555555;
+    font-style: italic;
+  }
+  
+  .rule-section {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    text-align: left;
+  }
+  
+  .rule-section h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #000000;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0 0 8px 10px; /* Left padding aligns with list */
+    margin-bottom: 4px;
+    border-bottom: none; /* Remove default full-width border */
+    position: relative; /* For custom pseudo-element border */
+    transition: color 0.3s ease;
+  }
+  
+  .rule-section h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 10px; /* Align with text’s left edge */
+    width: 100px; /* Shortened to fit typical rule text width */
+    border-bottom: 2px dashed #e0e0e0; /* Custom dashed line */
+  }
+  
+  .rule-section h3:hover {
+    color: #333333;
+  }
+  .reload-button {
+    margin-top: 20px;
+    padding: 12px 24px;
+    background: #000000;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.1s ease;
+  }
+  
+  .reload-button:hover {
+    background: #333333;
+    transform: translateY(-2px);
+  }
+  
+  #rule-list {
+    list-style: none;
+    padding: 0 0 0 10px; /* Align with h3 text */
+    margin: 0;
+    background: transparent;
+    border-radius: 0 0 8px 8px;
+    margin-top: 8px;
+    visibility: visible;
+    min-height: 40px;
+    color: #000000;
+  }
+  
+  #rule-list li {
+    padding: 8px 10px 8px 0; /* No left padding, align with h3 */
+    font-size: 0.8rem;
+    color: #000000;
+    border-bottom: 1px dashed #e0e0e0;
+    background: transparent;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    min-height: 30px;
+  }
+  
+  #rule-list li:last-child {
+    border-bottom: none;
+  }
+  
+  /* No hover effect */
+  #rule-list li div {
+    margin-bottom: 4px;
+  }
+  
+  #rule-list li .domain-value {
+    display: inline;
+    word-break: break-all;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    body {
+      padding: 15px;
+    }
+    .container {
+      max-width: 350px; /* Smaller width for mobile */
+    }
+    h1 {
+      font-size: 1.6rem;
+    }
+    .funny-message {
+      font-size: 1rem;
+    }
+    .rule-section {
+      bottom: 15px;
+      right: 15px;
+    }
+    .rule-section h3 {
+      font-size: 0.9rem;
+      padding: 0 0 6px 8px;
+    }
+    .rule-section h3::after {
+      left: 8px; /* Match mobile padding */
+      width: 80px; /* Shorten for smaller screen */
+    }
+    #rule-list {
+      padding: 0 0 0 8px;
+      margin-top: 6px;
+    }
+    #rule-list li {
+      padding: 6px 8px 6px 0;
+      font-size: 0.7rem;
+    }
+    #rule-list li div {
+      margin-bottom: 3px;
+    }
+  }
