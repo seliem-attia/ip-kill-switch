@@ -16,6 +16,7 @@ A Chrome extension (Manifest V3) that opens chosen websites only while your publ
 - **Blocked by default.** Every protected website has a permanent block rule inside Chrome (`declarativeNetRequest`). It covers the domain and its subdomains and every request type: pages, frames, scripts, images, XHR/fetch and WebSockets. It survives browser restarts.
 - **Opened by a short lease.** Every 5 seconds the extension checks your public IP. Only while a fresh result (at most 15 seconds old) satisfies a website's rules does it add a temporary allow rule. Allow rules are session rules, so after a browser restart everything starts closed.
 - **Fails closed.** A failed check, a changed IP, a stale result or an unconfirmed IP removes the allow rules immediately. A watchdog alarm re-checks even if the service worker was asleep.
+- **Closes on network changes.** When Chrome reports a network change (going offline or online, a new connection, or a page failing with a network-changed error), protected websites close at once, before the next scheduled check, and any check that started on the old network is discarded.
 - **IPv4 and IPv6.** An address counts as confirmed only if at least two independent services agree. Any IPv6 address the connection has is checked too: in an “only while on” rule, an IPv6 address outside your list keeps the website blocked, so traffic cannot leave outside the VPN. IPv6-only networks work as well.
 
 ## Optional protections
@@ -54,6 +55,7 @@ Rules from version 2.3 are converted automatically on update.
 
 - It protects only this Chrome profile. Incognito windows are covered only if you allow the extension there in `chrome://extensions`.
 - It does not protect other browsers or apps or DNS lookups outside Chrome. WebRTC is covered only if you turn on the optional protection.
+- Chrome may resolve a blocked website's name before the block applies, so your DNS provider can see which site was requested. Turn on Secure DNS in `chrome://settings/security` to avoid this.
 - Detection is polling-based, so a few seconds can pass between a VPN drop and the next check.
 - Use it together with your VPN client's or operating system's kill switch, not instead of it.
 

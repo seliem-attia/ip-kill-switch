@@ -36,6 +36,7 @@ let settings = { ...DEFAULT_SETTINGS };
 let ipState = { v4: null, v6: [], v6Confirmed: null, ts: null };
 let allowedDomains = [];
 let checking = null;
+let generation = 0; // bumped on every network change; older check results are discarded
 let pollTimer = null;
 let expiryTimer = null;
 
@@ -138,8 +139,10 @@ async function detectIPv6() {
 
 function check() {
   if (checking) return checking;
+  const gen = generation;
   checking = (async () => {
     const [v4, v6] = await Promise.all([detectIPv4(), detectIPv6()]);
+    if (gen !== generation) return; // the network changed during this check
     ipState = { v4, v6: v6.all, v6Confirmed: v6.confirmed, ts: Date.now() };
     await chrome.storage.session.set({ ipState }); // also keeps the worker awake
     await refreshAllows();
@@ -165,6 +168,38 @@ function schedulePoll(delay) {
     }
   }, delay);
 }
+
+// ---------- Network changes ----------
+
+// When the network changes (Wi-Fi lost, VPN tunnel down, new address), close
+// everything at once instead of waiting for the next poll, then check again.
+// Results of a check that started before the change are thrown away.
+async function lockNow(reason) {
+  await ready;
+  if (!needsPolling()) return;
+  generation++;
+  checking = null;
+  ipState = { v4: null, v6: [], v6Confirmed: null, ts: null };
+  await chrome.storage.session.set({ ipState });
+  await refreshAllows();
+  console.info('Network change, closed protected websites:', reason);
+  schedulePoll(300);
+}
+
+self.addEventListener('offline', () => lockNow('offline'));
+self.addEventListener('online', () => lockNow('online'));
+navigator.connection?.addEventListener('change', () => lockNow('connection change'));
+
+const NETWORK_ERRORS = new Set([
+  'net::ERR_NETWORK_CHANGED',
+  'net::ERR_INTERNET_DISCONNECTED',
+  'net::ERR_ADDRESS_UNREACHABLE',
+  'net::ERR_NETWORK_ACCESS_DENIED'
+]);
+
+chrome.webNavigation.onErrorOccurred.addListener(details => {
+  if (NETWORK_ERRORS.has(details.error)) lockNow(details.error);
+});
 
 // ---------- Chrome rules ----------
 

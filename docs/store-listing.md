@@ -17,7 +17,7 @@ WHY PEOPLE USE IT
 
 WHAT’S NEW IN 2.4
 • Blocked by default: Chrome itself blocks protected sites, including all their requests, scripts and connections. They open only after a fresh IP check passes.
-• Closes on any doubt: a failed check, a changed IP or an unconfirmed IP closes protected sites immediately. After a browser restart everything starts closed.
+• Closes on any doubt: a failed check, a changed IP, an unconfirmed IP or a network change closes protected sites immediately. After a browser restart everything starts closed.
 • IPv6 aware: if your connection has an IPv6 address outside your VPN range, protected sites stay closed. IPv6-only networks are supported.
 • Optional kill switch for all websites: block everything unless you are on your VPN’s IPs
 • Optional WebRTC leak protection
