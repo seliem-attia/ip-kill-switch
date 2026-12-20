@@ -1,5 +1,5 @@
-import { localize, send, renderStatus } from './ui.js';
-import { hostAllowed, safeHttpUrl } from './lib.js';
+import { localize, send, renderStatus, t } from './ui.js';
+import { hostAllowed, isProtectedHost, safeHttpUrl } from './lib.js';
 
 const target = safeHttpUrl(new URLSearchParams(location.search).get('u'));
 const host = target ? new URL(target).hostname : '';
@@ -12,7 +12,9 @@ async function refresh() {
   const status = await send({ type: 'getStatus' });
   if (!status) return;
   renderStatus(document.getElementById('status'), status);
-  const allowed = !!target && hostAllowed(host, status.rules, status.ipState, status.now);
+  const lockdownOnly = status.settings.lockdown?.enabled && !isProtectedHost(host, status.rules);
+  document.getElementById('reason').textContent = t(lockdownOnly ? 'blockedReasonLockdown' : 'blockedReason');
+  const allowed = !!target && hostAllowed(host, status.rules, status.ipState, status.now, status.settings);
   openBtn.disabled = !allowed;
   if (allowed) location.replace(target);
 }

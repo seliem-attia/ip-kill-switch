@@ -18,7 +18,9 @@ WHY PEOPLE USE IT
 WHAT’S NEW IN 2.4
 • Blocked by default: Chrome itself blocks protected sites, including all their requests, scripts and connections. They open only after a fresh IP check passes.
 • Closes on any doubt: a failed check, a changed IP or an unconfirmed IP closes protected sites immediately. After a browser restart everything starts closed.
-• IPv6 aware: if your connection has an IPv6 address outside your VPN range, protected sites stay closed.
+• IPv6 aware: if your connection has an IPv6 address outside your VPN range, protected sites stay closed. IPv6-only networks are supported.
+• Optional kill switch for all websites: block everything unless you are on your VPN’s IPs
+• Optional WebRTC leak protection
 • IP ranges (CIDR) for IPv4 and IPv6, exact domain matching including subdomains
 • Clear status: a green ✓ or red ! on the icon shows whether your IP is confirmed
 • Fewer permissions: no more access to all websites
@@ -40,6 +42,7 @@ IP Kill Switch is not a VPN and does not hide your IP. It protects only this Chr
 - webNavigation: detects when a protected page was blocked, to show an explanation page.
 - storage: saves the user's rules and settings locally.
 - alarms: re-checks the IP regularly so protection does not lapse.
+- privacy (optional, requested only when the user turns on WebRTC protection): stops WebRTC from revealing the real IP address.
 - Host permissions (api.ipify.org, api6.ipify.org, ipv4/ipv6.icanhazip.com, checkip.amazonaws.com, v4/v6.ident.me): read the user's public IP address.
 - Remote code: No.
 - Data collected: none.
@@ -51,3 +54,7 @@ Keep “Workflow & Planning”, or consider “Privacy & Security” if availabl
 ## Wording to avoid
 
 “guaranteed”, “anonymous”, “undetectable”, “protects against government surveillance”, “prevents all leaks”, or anything that suggests it is a VPN.
+
+## Screenshots for the store (1280×800)
+
+Use docs/screenshots/ as a base; they show only documentation example IPs.

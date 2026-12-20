@@ -43,6 +43,19 @@
 
   <section class="card">
     <h2 data-i18n="settingsTitle"></h2>
+    <form id="lockdown-form" novalidate>
+      <label class="check"><input type="checkbox" id="lockdown-enabled"> <span data-i18n="settingLockdown"></span></label>
+      <p class="muted" data-i18n="lockdownHelp"></p>
+      <label for="lockdown-ips" data-i18n="ipsLabel"></label>
+      <input id="lockdown-ips" dir="ltr" autocomplete="off" data-i18n-placeholder="ipsPlaceholder">
+      <div class="row">
+        <button id="lockdown-use-ip" type="button" class="secondary" data-i18n="btnUseCurrentIP"></button>
+        <button type="submit" data-i18n="btnSave"></button>
+      </div>
+      <p id="lockdown-msg" class="form-msg" role="alert"></p>
+    </form>
+    <hr>
+    <label class="check"><input type="checkbox" id="webrtc-enabled"> <span data-i18n="settingWebrtc"></span></label>
     <label class="check"><input type="checkbox" id="log-enabled"> <span data-i18n="settingLog"></span></label>
     <div class="row">
       <button id="export" type="button" class="secondary" data-i18n="btnExport"></button>
