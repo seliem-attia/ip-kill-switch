@@ -1,28 +1,53 @@
 # IP Kill Switch – Website Blocker
 
-A Chrome extension (Manifest V3) that blocks or allows websites depending on your current public IP address.
-
-Typical use: make sure certain sites only open while you are connected through a specific network or VPN. If your IP changes, for example because the VPN drops, matching sites are blocked immediately.
+A Chrome extension (Manifest V3) that opens chosen websites only while your public IP address matches your rules, for example only while you are connected to your VPN. If the VPN drops, your IP changes or the IP cannot be confirmed, those websites are blocked again at once.
 
 [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/bebdbjlpnpmhhgmdbjdfmblnacihedme)
 
-## Features
+## How it works
 
-- **IP-based rules:** block a domain on certain IPs, or allow it only on certain IPs. Prefix an IP with `!` to negate it.
-- **Fail closed:** if no public IP can be detected, all page loads are blocked.
-- **Block log:** blocked visits with time and IP, kept locally for 24 hours.
-- **No data collection:** rules and logs stay in `chrome.storage.local`. To detect your IP the extension queries public IP services (icanhazip, ipify, AWS checkip and others).
+- **Blocked by default.** Every protected website has a permanent block rule inside Chrome (`declarativeNetRequest`). It covers the domain and its subdomains and every request type: pages, frames, scripts, images, XHR/fetch and WebSockets. It survives browser restarts.
+- **Opened by a short lease.** Every 5 seconds the extension checks your public IP. Only while a fresh result (at most 15 seconds old) satisfies a website's rules does it add a temporary allow rule. Allow rules are session rules, so after a browser restart everything starts closed.
+- **Fails closed.** A failed check, a changed IP, a stale result or an unconfirmed IP removes the allow rules immediately. A watchdog alarm re-checks even if the service worker was asleep.
+- **IPv4 and IPv6.** IPv4 counts as confirmed only if at least two independent services agree. Any IPv6 address the connection has is checked too: in an “only while on” rule, an IPv6 address outside your list keeps the website blocked, so traffic cannot leave outside the VPN.
 
-## Current limitations (v2.3)
+## Rules
 
-- IPv4 only.
-- Domain matching is substring based.
+Each rule has one or more websites, one or more IP addresses or CIDR ranges (IPv4 or IPv6), and a mode:
 
-## Install from source
+| Mode | The website opens… |
+| --- | --- |
+| Only while on these IPs | only while every current address (IPv4 and any IPv6) is in the list, e.g. your VPN exit IPs |
+| Never while on these IPs | only while no current address is in the list, e.g. to keep a site closed on your home connection |
 
-1. Clone this repository.
-2. Open `chrome://extensions` and enable Developer mode.
-3. Click **Load unpacked** and select the repository folder.
+If several rules cover the same website (including a rule for a parent domain), all of them must pass. The “Use my current IP” button fills in the addresses you are on right now.
+
+Rules from version 2.3 are converted automatically on update.
+
+## Privacy
+
+- Rules are stored locally in `chrome.storage.local`. Nothing is sent to the developer.
+- To learn your IP, the extension asks public services: api.ipify.org, icanhazip.com, ident.me and checkip.amazonaws.com. Like any website, they see your IP address.
+- The block log is off by default. If you turn it on, it is kept only in memory until Chrome closes.
+- No remote fonts, scripts or analytics. Websites cannot detect the extension through web-accessible resources, because it has none.
+
+## Limits
+
+- It protects only this Chrome profile. Incognito windows are covered only if you allow the extension there in `chrome://extensions`.
+- It does not protect other browsers or apps, DNS lookups outside Chrome or WebRTC.
+- Detection is polling-based, so a few seconds can pass between a VPN drop and the next check.
+- Use it together with your VPN client's or operating system's kill switch, not instead of it.
+
+## Development
+
+```sh
+npm test            # unit tests for IP parsing, domain matching, policy and migration (Node 20+)
+npm run build       # packs the extension into dist/ for the Chrome Web Store
+```
+
+Load it unpacked: open `chrome://extensions`, enable Developer mode, click **Load unpacked** and select this folder.
+
+Translations live in `_locales/` (English, German, Persian, Russian, Japanese). Corrections from native speakers are welcome.
 
 ## License
 

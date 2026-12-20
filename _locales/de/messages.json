@@ -1,0 +1,183 @@
+{
+  "extName": {
+    "message": "IP Kill Switch – Website Blocker"
+  },
+  "extDescription": {
+    "message": "Öffnet gewählte Websites nur über dein VPN oder eine andere vertraute IP. Sperrt im Zweifel, prüft IPv4 und IPv6."
+  },
+  "statusOk": {
+    "message": "IP bestätigt"
+  },
+  "statusUnknown": {
+    "message": "IP nicht bestätigt. Geschützte Websites sind gesperrt."
+  },
+  "statusChecking": {
+    "message": "Wird geprüft …"
+  },
+  "statusNoRules": {
+    "message": "Noch keine geschützten Websites"
+  },
+  "ipv4": {
+    "message": "IPv4"
+  },
+  "ipv6": {
+    "message": "IPv6"
+  },
+  "none": {
+    "message": "keine"
+  },
+  "notConfirmed": {
+    "message": "nicht bestätigt"
+  },
+  "lastCheck": {
+    "message": "Letzte Prüfung: vor $SEC$ s",
+    "placeholders": {
+      "sec": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnCheckNow": {
+    "message": "Jetzt prüfen"
+  },
+  "addTitle": {
+    "message": "Website schützen"
+  },
+  "domainsLabel": {
+    "message": "Websites (durch Komma getrennt)"
+  },
+  "domainsPlaceholder": {
+    "message": "example.com, news.example.org"
+  },
+  "modeLabel": {
+    "message": "Wann sollen diese Websites öffnen?"
+  },
+  "modeOnlyOn": {
+    "message": "Nur über diese IPs (z. B. mein VPN)"
+  },
+  "modeNeverOn": {
+    "message": "Nie über diese IPs (z. B. mein Heimanschluss)"
+  },
+  "ipsLabel": {
+    "message": "IP-Adressen oder Bereiche (durch Komma getrennt)"
+  },
+  "ipsPlaceholder": {
+    "message": "203.0.113.7, 2001:db8::/32"
+  },
+  "btnUseCurrentIP": {
+    "message": "Aktuelle IP übernehmen"
+  },
+  "btnAdd": {
+    "message": "Hinzufügen"
+  },
+  "rulesTitle": {
+    "message": "Geschützte Websites"
+  },
+  "rulesEmpty": {
+    "message": "Noch keine geschützten Websites."
+  },
+  "ruleOpen": {
+    "message": "gerade offen"
+  },
+  "ruleBlocked": {
+    "message": "gerade gesperrt"
+  },
+  "ruleOnlyOn": {
+    "message": "Öffnet nur über"
+  },
+  "ruleNeverOn": {
+    "message": "Gesperrt über"
+  },
+  "btnDelete": {
+    "message": "Löschen"
+  },
+  "errInvalidDomain": {
+    "message": "Bitte gib mindestens eine gültige Website ein, z. B. example.com."
+  },
+  "errInvalidIP": {
+    "message": "Bitte gib gültige IP-Adressen oder Bereiche ein, z. B. 203.0.113.7 oder 10.0.0.0/8."
+  },
+  "errNoCurrentIP": {
+    "message": "Deine aktuelle IP ist noch nicht bestätigt. Warte kurz oder klicke auf „Jetzt prüfen“."
+  },
+  "errGeneric": {
+    "message": "Etwas ist schiefgelaufen: $ERR$",
+    "placeholders": {
+      "err": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkSettings": {
+    "message": "Einstellungen & Hilfe"
+  },
+  "settingsTitle": {
+    "message": "Einstellungen"
+  },
+  "settingLog": {
+    "message": "Gesperrte Aufrufe protokollieren (nur gespeichert, bis Chrome geschlossen wird)"
+  },
+  "logTitle": {
+    "message": "Sperrprotokoll"
+  },
+  "logEmpty": {
+    "message": "Keine Einträge."
+  },
+  "btnClearLog": {
+    "message": "Protokoll löschen"
+  },
+  "btnExport": {
+    "message": "Regeln exportieren"
+  },
+  "btnImport": {
+    "message": "Regeln importieren"
+  },
+  "importDone": {
+    "message": "Regeln importiert."
+  },
+  "importFailed": {
+    "message": "Import fehlgeschlagen: Die Datei enthält keine gültigen Regeln."
+  },
+  "helpTitle": {
+    "message": "So funktioniert es und das sind die Grenzen"
+  },
+  "help1": {
+    "message": "Geschützte Websites sind in Chrome selbst immer gesperrt. Sie öffnen nur, solange eine frische Prüfung, die alle 5 Sekunden wiederholt wird, bestätigt, dass deine öffentliche IP zu deinen Regeln passt. Schlägt eine Prüfung fehl, ändert sich deine IP oder lässt sie sich nicht bestätigen, sind sie sofort wieder gesperrt."
+  },
+  "help2": {
+    "message": "Hat deine Verbindung zusätzlich eine IPv6-Adresse, die nicht in einer „Nur über“-Regel steht, bleibt die Website gesperrt. So kann kein Datenverkehr am VPN vorbei abfließen."
+  },
+  "help3": {
+    "message": "Grenzen: Geschützt ist nur dieses Chrome-Profil, Inkognito-Fenster nur, wenn du die Erweiterung dort unter chrome://extensions erlaubst. Andere Browser und Apps sind nicht geschützt, und zwischen einem VPN-Abbruch und der nächsten Prüfung können wenige Sekunden vergehen. Nutze die Erweiterung zusätzlich zum Kill Switch deines VPN, nicht stattdessen."
+  },
+  "help4": {
+    "message": "Um deine IP-Adresse zu erfahren, fragt die Erweiterung öffentliche Dienste ab (ipify.org, icanhazip.com, ident.me, checkip.amazonaws.com). Wie jede Website sehen sie dabei deine IP-Adresse. Sonst wird nichts gesendet, und die Erweiterung erhebt keine Daten."
+  },
+  "blockedTitle": {
+    "message": "Diese Website ist gesperrt"
+  },
+  "blockedReason": {
+    "message": "IP Kill Switch schützt diese Website. Sie öffnet nur, wenn deine aktuelle IP-Adresse zu deinen Regeln passt. Das ist gerade nicht der Fall, oder deine IP konnte nicht bestätigt werden."
+  },
+  "blockedSite": {
+    "message": "Website"
+  },
+  "blockedWaiting": {
+    "message": "Diese Seite öffnet die Website automatisch, sobald deine IP wieder passt."
+  },
+  "btnOpenSite": {
+    "message": "Website öffnen"
+  },
+  "badgeOk": {
+    "message": "IP Kill Switch: IP bestätigt"
+  },
+  "badgeUnknown": {
+    "message": "IP Kill Switch: IP nicht bestätigt, geschützte Websites sind gesperrt"
+  },
+  "added": {
+    "message": "Regel hinzugefügt."
+  },
+  "deleteConfirm": {
+    "message": "Diese Regel löschen?"
+  }
+}

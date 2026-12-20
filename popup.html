@@ -1,39 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <title>IP Kill Switch – Website Blocker</title>
-  <link rel="stylesheet" href="popup.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <title>IP Kill Switch</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="container">
-    <h2>IP Kill Switch</h2>
-    <p>Current IPv4: <span id="current-ip">Loading...</span></br>
-    Seconds since last IP Fetch: <span id="last-fetch-time">Never</span></p>
-    
-    <div class="rule-form">
-      <input type="text" id="ip-input" placeholder="IPv4 (e.g., 192.168.1.1, !10.0.0.1)">
-      <input type="text" id="domain-input" placeholder="Domain (e.g., example.com)">
-      <select id="mode-select">
-        <option value="block">Block access from this IP</option>
-        <option value="allow">Allow access only from this IP</option>
+<body class="popup">
+  <header class="top">
+    <h1 data-i18n="extName"></h1>
+  </header>
+
+  <section class="card">
+    <div id="status"></div>
+    <button id="check-now" type="button" class="secondary" data-i18n="btnCheckNow"></button>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="addTitle"></h2>
+    <form id="rule-form" novalidate>
+      <label for="domains" data-i18n="domainsLabel"></label>
+      <input id="domains" dir="ltr" autocomplete="off" data-i18n-placeholder="domainsPlaceholder">
+      <label for="mode" data-i18n="modeLabel"></label>
+      <select id="mode">
+        <option value="onlyOn" data-i18n="modeOnlyOn"></option>
+        <option value="neverOn" data-i18n="modeNeverOn"></option>
       </select>
-      <button id="add-rule">Add Rule</button>
-    </div>
-    
-    <div class="rules-section">
-      <h3>Saved Rules</h3>
-      <ul id="rules-list"></ul>
-    </div>
-    
-    <div class="spacer"></div>
-    
-    <div class="log-section">
-      <h3>Block Log</h3>
-      <ul id="block-log"></ul>
-    </div>
-  </div>
-  <script src="popup.js"></script>
+      <label for="ips" data-i18n="ipsLabel"></label>
+      <input id="ips" dir="ltr" autocomplete="off" data-i18n-placeholder="ipsPlaceholder">
+      <div class="row">
+        <button id="use-ip" type="button" class="secondary" data-i18n="btnUseCurrentIP"></button>
+        <button type="submit" data-i18n="btnAdd"></button>
+      </div>
+      <p class="form-msg" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="rulesTitle"></h2>
+    <ul id="rules" class="rules"></ul>
+  </section>
+
+  <footer><a href="options.html" target="_blank" data-i18n="linkSettings"></a></footer>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

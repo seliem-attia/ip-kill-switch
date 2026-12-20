@@ -1,0 +1,9 @@
+{
+  "name": "ip-kill-switch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "sh scripts/build-zip.sh"
+  }
+}

@@ -1,20 +1,70 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>IP Domain Blocker Options</title>
-  <link rel="stylesheet" href="popup.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <title>IP Kill Switch</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="container">
-    <h2>IP Domain Blocker Options</h2>
-    <p>Current IPv4: <span id="current-ip">Loading...</span></p>
-    
-    <div id="content"></div>
-    <button id="add">Add New Rule</button>
-    <button id="save">Save Changes</button>
-  </div>
-  <script src="options.js"></script>
+<body class="page">
+  <header class="top">
+    <h1 data-i18n="extName"></h1>
+  </header>
+
+  <section class="card">
+    <div id="status"></div>
+    <button id="check-now" type="button" class="secondary" data-i18n="btnCheckNow"></button>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="addTitle"></h2>
+    <form id="rule-form" novalidate>
+      <label for="domains" data-i18n="domainsLabel"></label>
+      <input id="domains" dir="ltr" autocomplete="off" data-i18n-placeholder="domainsPlaceholder">
+      <label for="mode" data-i18n="modeLabel"></label>
+      <select id="mode">
+        <option value="onlyOn" data-i18n="modeOnlyOn"></option>
+        <option value="neverOn" data-i18n="modeNeverOn"></option>
+      </select>
+      <label for="ips" data-i18n="ipsLabel"></label>
+      <input id="ips" dir="ltr" autocomplete="off" data-i18n-placeholder="ipsPlaceholder">
+      <div class="row">
+        <button id="use-ip" type="button" class="secondary" data-i18n="btnUseCurrentIP"></button>
+        <button type="submit" data-i18n="btnAdd"></button>
+      </div>
+      <p class="form-msg" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="rulesTitle"></h2>
+    <ul id="rules" class="rules"></ul>
+  </section>
+
+
+  <section class="card">
+    <h2 data-i18n="settingsTitle"></h2>
+    <label class="check"><input type="checkbox" id="log-enabled"> <span data-i18n="settingLog"></span></label>
+    <div class="row">
+      <button id="export" type="button" class="secondary" data-i18n="btnExport"></button>
+      <button id="import" type="button" class="secondary" data-i18n="btnImport"></button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p id="import-msg" class="form-msg" role="alert"></p>
+  </section>
+
+  <section class="card" id="log-card" hidden>
+    <h2 data-i18n="logTitle"></h2>
+    <ul id="log" class="log"></ul>
+    <button id="clear-log" type="button" class="secondary" data-i18n="btnClearLog"></button>
+  </section>
+
+  <section class="card help">
+    <h2 data-i18n="helpTitle"></h2>
+    <p data-i18n="help1"></p>
+    <p data-i18n="help2"></p>
+    <p data-i18n="help3"></p>
+    <p data-i18n="help4"></p>
+  </section>
+  <script type="module" src="options.js"></script>
 </body>
 </html>

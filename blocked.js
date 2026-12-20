@@ -1,82 +1,29 @@
-const params = new URLSearchParams(window.location.search);
-const ruleData = params.get('rule');
-let ip = 'N/A', domain = 'N/A', mode = 'N/A', originalUrl = '';
+import { localize, send, renderStatus } from './ui.js';
+import { hostAllowed, safeHttpUrl } from './lib.js';
 
-if (ruleData) {
-  const decoded = decodeURIComponent(ruleData);
-  try {
-    const parsed = JSON.parse(decoded);
-    ip = parsed.ip || 'N/A';
-    domain = parsed.domain ? parsed.domain.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '') : 'N/A';
-    mode = parsed.mode === 'allow' ? 'Allow Only' : 'Block';
-    originalUrl = parsed.originalUrl || ''; // Capture the full original URL
-  } catch (e) {
-    console.error('Failed to parse rule data:', e);
-  }
+const target = safeHttpUrl(new URLSearchParams(location.search).get('u'));
+const host = target ? new URL(target).hostname : '';
+const openBtn = document.getElementById('open');
+
+localize();
+document.getElementById('site').textContent = host || '–';
+
+async function refresh() {
+  const status = await send({ type: 'getStatus' });
+  if (!status) return;
+  renderStatus(document.getElementById('status'), status);
+  const allowed = !!target && hostAllowed(host, status.rules, status.ipState, status.now);
+  openBtn.disabled = !allowed;
+  if (allowed) location.replace(target);
 }
 
-const ruleItem = document.getElementById('rule-item');
-if (ruleItem) {
-  if (ip === 'unknown' && domain === '*' && mode === 'no-ip') {
-    ruleItem.innerHTML = `
-      <div><strong>Reason:</strong> No valid IP address detected yet</div>
-      <div>The IP Kill Switch is waiting for your IP to load. Until then, all access is blocked for your safety. Please wait a moment or check your internet connection.</div>
-    `;
-  } else {
-    ruleItem.innerHTML = `
-      <div><strong>IP:</strong> ${ip}</div>
-      <div><strong>Domain:</strong> <span class="domain-value">${domain}</span></div>
-      <div><strong>Mode:</strong> ${mode}</div>
-    `;
-  }
-}
-
-// Add event listener for reload button
-const reloadBtn = document.getElementById('reload-btn');
-if (reloadBtn) {
-  reloadBtn.addEventListener('click', () => {
-    if (originalUrl) {
-      window.location.href = originalUrl; // Redirect to the exact original URL
-    } else {
-      console.error('No original URL available to reload');
-      alert('Unable to reload: Original URL not found.');
-    }
-  });
-}
-
-// Funktion zum Prüfen, ob die Domain blockiert werden soll
-function shouldBlockDomain(rule, currentIP) {
-  if (!currentIP || !/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(currentIP)) {
-    return true;
-  }
-  const ips = rule.ip.split(',').map(ip => ip.trim());
-  return ips.some(ruleIP => {
-    const isNegated = ruleIP.startsWith('!');
-    const cleanIP = isNegated ? ruleIP.slice(1) : ruleIP;
-    return currentIP === cleanIP ? !isNegated : isNegated;
-  });
-}
-
-// Listener für IP-Änderungen
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === 'ipChanged' && originalUrl) {
-    const { ip: newIP, rules } = message;
-    const hostname = new URL(originalUrl).hostname;
-
-    // Finde passende Regeln für die Domain
-    const matchingRule = rules.find(rule =>
-      hostname.includes(rule.domain.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, ''))
-    );
-
-    // Prüfe, ob die Seite noch blockiert werden soll
-    const shouldBlock = matchingRule && (matchingRule.mode === 'block' ? shouldBlockDomain(matchingRule, newIP) : !shouldBlockDomain(matchingRule, newIP));
-
-    if (!shouldBlock) {
-      // Seite ist nicht mehr blockiert, lade originalUrl neu
-      window.location.href = originalUrl;
-    }
-
-    sendResponse({ status: 'processed' });
-  }
-  return true;
+openBtn.addEventListener('click', () => { if (target) location.replace(target); });
+document.getElementById('check-now').addEventListener('click', async e => {
+  e.target.disabled = true;
+  await send({ type: 'checkNow' });
+  e.target.disabled = false;
+  refresh();
 });
+chrome.storage.session.onChanged.addListener(refresh);
+refresh();
+setInterval(refresh, 2000);
