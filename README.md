@@ -49,6 +49,8 @@ Rules from version 2.3 are converted automatically on update.
 - The block log is off by default. If you turn it on, it is kept only in memory until Chrome closes.
 - No remote fonts, scripts or analytics. Websites cannot detect the extension through web-accessible resources, because it has none.
 
+Full privacy policy: [PRIVACY.md](PRIVACY.md)
+
 ## Limits
 
 - It protects only this Chrome profile. Incognito windows are covered only if you allow the extension there in `chrome://extensions`.
