@@ -6,7 +6,7 @@ Open chosen websites only while you are on your VPN or another trusted IP. Fail-
 
 ## Detailed description
 
-IP Kill Switch keeps chosen websites closed unless your connection is the one you trust.
+IP Kill Switch keeps chosen websites closed unless your connection is the one you trust. The code is open source, so you can check exactly what it does: https://github.com/seliem-attia/ip-kill-switch
 
 Add the websites you want to protect and the IP addresses of your VPN (one click: “Use my current IP”). The websites then open only while the extension confirms that you are on those IPs. If your VPN drops, your IP changes, or your IP cannot be confirmed, the websites are blocked again within seconds, before anything else loads.
 
@@ -30,10 +30,15 @@ WHAT’S NEW IN 2.4
 PRIVACY
 • No account, no tracking, no data collection. Your rules stay on your device.
 • To learn your IP address, the extension asks public IP services (ipify.org, icanhazip.com, ident.me, checkip.amazonaws.com). Like any website, they see your IP address. Nothing else is sent.
-• Open source: https://github.com/seliem-attia/ip-kill-switch
+• Open source: you can read and check the complete code yourself at https://github.com/seliem-attia/ip-kill-switch
 
 PLEASE NOTE
 IP Kill Switch is not a VPN and does not hide your IP. It protects only this Chrome profile (incognito only if you allow it), not other browsers or apps. A few seconds can pass between a VPN drop and the next check. Use it together with your VPN’s own kill switch.
+
+## Store listing fields
+
+- Homepage URL: https://github.com/seliem-attia/ip-kill-switch
+- Support URL: https://github.com/seliem-attia/ip-kill-switch/issues
 
 ## Privacy tab (Data usage)
 
