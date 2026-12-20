@@ -206,5 +206,11 @@
   },
   "help6": {
     "message": "ヒント：セキュア DNS をオンにすると、DNS の問い合わせからインターネット プロバイダに開いたサイトを知られにくくなります。chrome://settings/security を開き、「セキュア DNS を使用する」をオンにして、VPN プロバイダの DNS または信頼できるプロバイダを選んでください。"
+  },
+  "settingLanguage": {
+    "message": "言語"
+  },
+  "langAuto": {
+    "message": "自動（Chrome の言語、それ以外は英語）"
   }
 }

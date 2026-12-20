@@ -72,7 +72,7 @@ npm run store-images  # rebuilds docs/store-images and dist/store-images.zip (ne
 
 Load it unpacked: open `chrome://extensions`, enable Developer mode, click **Load unpacked** and select this folder.
 
-Translations live in `_locales/` (English, German, Persian, Russian, Japanese). Corrections from native speakers are welcome.
+Translations live in `_locales/` (English, German, Persian, Russian, Japanese). English is the default. The extension follows Chrome's language automatically, and the language can also be chosen in the settings. Corrections from native speakers are welcome.
 
 ## License
 

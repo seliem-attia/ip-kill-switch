@@ -206,5 +206,11 @@
   },
   "help6": {
     "message": "Tip: turn on Secure DNS so the websites you open are not visible to your internet provider through DNS lookups. Open chrome://settings/security, turn on “Use secure DNS” and choose your VPN provider's DNS or a trusted provider."
+  },
+  "settingLanguage": {
+    "message": "Language"
+  },
+  "langAuto": {
+    "message": "Automatic (Chrome language, otherwise English)"
   }
 }

@@ -31,7 +31,18 @@ const V6_SERVICES = [
 ];
 
 let rules = [];
-const DEFAULT_SETTINGS = { log: false, webrtc: false, lockdown: { enabled: false, ips: [] } };
+const DEFAULT_SETTINGS = { log: false, webrtc: false, lang: 'auto', lockdown: { enabled: false, ips: [] } };
+const LANGS = ['auto', 'en', 'de', 'fa', 'ru', 'ja'];
+let chosenMessages = null; // messages of the language picked in the settings
+
+async function loadMessages() {
+  chosenMessages = null;
+  if (settings.lang && settings.lang !== 'auto') {
+    const res = await fetch(chrome.runtime.getURL(`_locales/${settings.lang}/messages.json`));
+    chosenMessages = await res.json();
+  }
+}
+const msg = key => chosenMessages?.[key]?.message || chrome.i18n.getMessage(key);
 let settings = { ...DEFAULT_SETTINGS };
 let ipState = { v4: null, v6: [], v6Confirmed: null, ts: null };
 let allowedDomains = [];
@@ -60,6 +71,7 @@ async function init() {
   await chrome.storage.local.remove(['rules', 'blockLog']);
   settings = { ...DEFAULT_SETTINGS, ...(local.settings || {}) };
   await applyWebrtc();
+  await loadMessages().catch(() => {});
 
   await syncBlockRules();
   await refreshAllows(); // closes everything if the stored IP result is stale
@@ -254,13 +266,13 @@ async function doRefreshAllows() {
 function updateBadge(now) {
   if (!needsPolling()) {
     chrome.action.setBadgeText({ text: '' });
-    chrome.action.setTitle({ title: chrome.i18n.getMessage('extName') });
+    chrome.action.setTitle({ title: msg('extName') });
     return;
   }
   const ok = isFresh(ipState, now) && lockdownPasses(settings, ipState, now);
   chrome.action.setBadgeText({ text: ok ? ' ' : '!' }); // a plain space shows a small coloured dot
   chrome.action.setBadgeBackgroundColor({ color: ok ? '#1a7f37' : '#cf222e' });
-  chrome.action.setTitle({ title: chrome.i18n.getMessage(ok ? 'badgeOk' : 'badgeUnknown') });
+  chrome.action.setTitle({ title: msg(ok ? 'badgeOk' : 'badgeUnknown') });
 }
 
 // ---------- WebRTC ----------
@@ -361,6 +373,10 @@ async function handle(msg) {
       const input = msg.settings || {};
       if ('log' in input) next.log = !!input.log;
       if ('webrtc' in input) next.webrtc = !!input.webrtc;
+      if ('lang' in input) {
+        if (!LANGS.includes(input.lang)) return { ok: false, error: 'invalidLanguage' };
+        next.lang = input.lang;
+      }
       if ('lockdown' in input) {
         const v = validateLockdown(input.lockdown);
         if (!v.ok) return v;
@@ -370,6 +386,8 @@ async function handle(msg) {
       await chrome.storage.local.set({ settings });
       if (!settings.log) await chrome.storage.session.remove('log');
       await applyWebrtc();
+      await loadMessages().catch(() => {});
+      updateBadge(Date.now());
       await syncBlockRules();
       await refreshAllows();
       schedulePoll(0);

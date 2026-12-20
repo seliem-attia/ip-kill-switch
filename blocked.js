@@ -1,4 +1,4 @@
-import { localize, send, renderStatus, t, icon } from './ui.js';
+import { loadLanguage, localize, send, renderStatus, t, icon } from './ui.js';
 
 document.getElementById('shield').append(icon('block', 44));
 import { hostAllowed, isProtectedHost, safeHttpUrl } from './lib.js';
@@ -7,6 +7,7 @@ const target = safeHttpUrl(new URLSearchParams(location.search).get('u'));
 const host = target ? new URL(target).hostname : '';
 const openBtn = document.getElementById('open');
 
+await loadLanguage();
 localize();
 document.getElementById('site').textContent = host || '–';
 
