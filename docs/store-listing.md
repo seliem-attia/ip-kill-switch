@@ -15,6 +15,10 @@ WHY PEOPLE USE IT
 • Keep work or account logins tied to one network
 • Block distracting or risky sites on certain connections
 
+WHAT’S NEW IN 2.5
+• Checks your IP every second again (or every 2, 5 or 10 seconds, your choice)
+• Learns which IP services work on your connection, skips broken ones and tries them again later
+
 WHAT’S NEW IN 2.4
 • Blocked by default: Chrome itself blocks protected sites, including all their requests, scripts and connections. They open only after a fresh IP check passes.
 • Closes on any doubt: a failed check, a changed IP, an unconfirmed IP or a network change closes protected sites immediately. After a browser restart everything starts closed.
@@ -33,7 +37,7 @@ PRIVACY
 • Open source: you can read and check the complete code yourself at https://github.com/seliem-attia/ip-kill-switch
 
 PLEASE NOTE
-IP Kill Switch is not a VPN and does not hide your IP. It protects only this Chrome profile (incognito only if you allow it), not other browsers or apps. A few seconds can pass between a VPN drop and the next check. Use it together with your VPN’s own kill switch.
+IP Kill Switch is not a VPN and does not hide your IP. It protects only this Chrome profile (incognito only if you allow it), not other browsers or apps. About a second can pass between a VPN drop and the next check. Use it together with your VPN’s own kill switch.
 
 ## Store listing fields
 

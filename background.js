@@ -4,6 +4,7 @@ import {
   isProtectedHost, hostAllowed, lockdownPasses, validateLockdown,
   buildLockdownBlockRule, buildLockdownAllowRule
 } from './lib.js';
+import { learn, pick, describe, INTERVALS, DEFAULT_INTERVAL, FULL_EVERY_MS } from './services.js';
 
 // How it works
 // - Every protected domain has a permanent "block" rule in Chrome itself
@@ -12,26 +13,28 @@ import {
 //   "allow" session rule opens it. Session rules disappear when Chrome closes.
 // - Any failed check, IP change or stale result removes the allow rules at once.
 
-const POLL_MS = 5000;
 const TIMEOUT_MS = 3000;
 const ALARM = 'watchdog';
 const LOG_MAX = 100;
 const LOG_AGE_MS = 24 * 60 * 60 * 1000;
 
 const V4_SERVICES = [
-  { url: 'https://api.ipify.org?format=json', json: true },
-  { url: 'https://ipv4.icanhazip.com/' },
-  { url: 'https://checkip.amazonaws.com/' },
-  { url: 'https://v4.ident.me/' }
+  { id: 'ipify-v4', url: 'https://api.ipify.org?format=json', json: true },
+  { id: 'icanhazip-v4', url: 'https://ipv4.icanhazip.com/' },
+  { id: 'amazon-v4', url: 'https://checkip.amazonaws.com/' },
+  { id: 'identme-v4', url: 'https://v4.ident.me/' }
 ];
 const V6_SERVICES = [
-  { url: 'https://api6.ipify.org?format=json', json: true },
-  { url: 'https://ipv6.icanhazip.com/' },
-  { url: 'https://v6.ident.me/' }
+  { id: 'ipify-v6', url: 'https://api6.ipify.org?format=json', json: true },
+  { id: 'icanhazip-v6', url: 'https://ipv6.icanhazip.com/' },
+  { id: 'identme-v6', url: 'https://v6.ident.me/' }
 ];
+const SERVICE_BY_ID = Object.fromEntries([...V4_SERVICES, ...V6_SERVICES].map(s => [s.id, s]));
+const V4_IDS = V4_SERVICES.map(s => s.id);
+const V6_IDS = V6_SERVICES.map(s => s.id);
 
 let rules = [];
-const DEFAULT_SETTINGS = { log: false, webrtc: false, lang: 'auto', lockdown: { enabled: false, ips: [] } };
+const DEFAULT_SETTINGS = { log: false, webrtc: false, lang: 'auto', interval: DEFAULT_INTERVAL, lockdown: { enabled: false, ips: [] } };
 const LANGS = ['auto', 'en', 'de', 'fa', 'ru', 'ja'];
 let chosenMessages = null; // messages of the language picked in the settings
 
@@ -45,6 +48,9 @@ async function loadMessages() {
 const msg = key => chosenMessages?.[key]?.message || chrome.i18n.getMessage(key);
 let settings = { ...DEFAULT_SETTINGS };
 let ipState = { v4: null, v6: [], v6Confirmed: null, ts: null };
+let health = {};          // learned per IP service, see services.js
+let healthSaveTimer = null;
+let lastFull = 0;
 let allowedDomains = [];
 let checking = null;
 let generation = 0; // bumped on every network change; older check results are discarded
@@ -60,7 +66,8 @@ async function init() {
   if (session.ipState) ipState = session.ipState;
   if (Array.isArray(session.allowedDomains)) allowedDomains = session.allowedDomains;
 
-  const local = await chrome.storage.local.get(['rulesV2', 'rules', 'settings']);
+  const local = await chrome.storage.local.get(['rulesV2', 'rules', 'settings', 'serviceHealth']);
+  health = local.serviceHealth || {};
   if (Array.isArray(local.rulesV2)) {
     rules = local.rulesV2;
   } else if (Array.isArray(local.rules)) {
@@ -94,53 +101,64 @@ chrome.alarms.onAlarm.addListener(async alarm => {
 
 // ---------- IP detection ----------
 
-async function fetchOne(service) {
+// Asks one service. Returns { id, ip, ok, ms }.
+async function ask(id, parse) {
+  const service = SERVICE_BY_ID[id];
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const started = performance.now();
+  let ip = null;
   try {
     const res = await fetch(service.url, { cache: 'no-store', credentials: 'omit', signal: controller.signal });
-    if (!res.ok) return null;
-    const text = (await res.text()).trim();
-    if (!service.json) return text;
-    const ip = JSON.parse(text).ip;
-    return typeof ip === 'string' ? ip.trim() : null;
+    if (res.ok) {
+      const text = (await res.text()).trim();
+      const raw = service.json ? JSON.parse(text).ip : text;
+      if (typeof raw === 'string' && parse(raw.trim()) !== null) ip = raw.trim();
+    }
   } catch {
-    return null;
+    ip = null;
   } finally {
     clearTimeout(timer);
   }
+  return { id, ip, ok: ip !== null, ms: Math.round(performance.now() - started) };
 }
 
-function shuffled(list) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+function remember(results) {
+  health = learn(health, results, Date.now());
+  if (healthSaveTimer) return;
+  healthSaveTimer = setTimeout(() => {
+    healthSaveTimer = null;
+    chrome.storage.local.set({ serviceHealth: health });
+  }, 15000);
 }
 
+// Asks the best two services first and the others only when needed.
 // IPv4 counts as confirmed only if at least two services agree and none disagrees.
 async function detectIPv4() {
-  const services = shuffled(V4_SERVICES);
-  let answers = (await Promise.all(services.slice(0, 2).map(fetchOne))).filter(ip => parseIPv4(ip) !== null);
-  if (!(answers.length === 2 && answers[0] === answers[1])) {
-    const more = (await Promise.all(services.slice(2).map(fetchOne))).filter(ip => parseIPv4(ip) !== null);
-    answers = answers.concat(more);
-  }
+  const order = pick(V4_IDS, health, V4_IDS.length, Date.now());
+  let results = await Promise.all(order.slice(0, 2).map(id => ask(id, parseIPv4)));
+  const agree = results.length === 2 && results[0].ok && results[0].ip === results[1].ip;
+  if (!agree) results = results.concat(await Promise.all(order.slice(2).map(id => ask(id, parseIPv4))));
+  remember(results);
+  const answers = results.filter(r => r.ok).map(r => r.ip);
   const distinct = [...new Set(answers)];
   return distinct.length === 1 && answers.length >= 2 ? distinct[0] : null;
 }
 
 // Every IPv6 address any service reports is kept, so a leak is not missed.
 // An address counts as confirmed (usable on IPv6-only networks) if two services agree.
+// If the first two do not agree, or none answers, the remaining service is asked too.
 async function detectIPv6() {
-  const answers = await Promise.all(V6_SERVICES.map(fetchOne));
+  const order = pick(V6_IDS, health, V6_IDS.length, Date.now());
+  let results = await Promise.all(order.slice(0, 2).map(id => ask(id, parseIPv6)));
+  const agree = results[0].ok && results[1].ok && parseIPv6(results[0].ip) === parseIPv6(results[1].ip);
+  if (!agree) results = results.concat(await Promise.all(order.slice(2).map(id => ask(id, parseIPv6))));
+  remember(results);
   const seen = new Map();
-  for (const a of answers) {
-    const n = parseIPv6(a);
-    if (n === null) continue;
-    const entry = seen.get(n) || { ip: a, count: 0 };
+  for (const r of results) {
+    if (!r.ok) continue;
+    const n = parseIPv6(r.ip);
+    const entry = seen.get(n) || { ip: r.ip, count: 0 };
     entry.count++;
     seen.set(n, entry);
   }
@@ -149,12 +167,14 @@ async function detectIPv6() {
   return { all: entries.map(e => e.ip), confirmed };
 }
 
+// Full check: IPv4 and IPv6.
 function check() {
   if (checking) return checking;
   const gen = generation;
   checking = (async () => {
     const [v4, v6] = await Promise.all([detectIPv4(), detectIPv6()]);
     if (gen !== generation) return; // the network changed during this check
+    lastFull = Date.now();
     ipState = { v4, v6: v6.all, v6Confirmed: v6.confirmed, ts: Date.now() };
     await chrome.storage.session.set({ ipState }); // also keeps the worker awake
     await refreshAllows();
@@ -164,19 +184,53 @@ function check() {
   return checking;
 }
 
+// Quick check between full checks: two IPv4 services. If both still report the
+// confirmed address, the lease is renewed. A different address closes everything
+// at once; anything unclear falls back to a full check.
+function quickCheck() {
+  if (checking) return checking;
+  if (!ipState.v4 || !ipState.ts) return check();
+  const gen = generation;
+  const known = ipState.v4;
+  checking = (async () => {
+    const ids = pick(V4_IDS, health, 2, Date.now());
+    const results = await Promise.all(ids.map(id => ask(id, parseIPv4)));
+    remember(results);
+    if (gen !== generation) return;
+    const answers = results.filter(r => r.ok).map(r => r.ip);
+    if (answers.length === 2 && answers.every(ip => ip === known)) {
+      ipState = { ...ipState, ts: Date.now() };
+      await chrome.storage.session.set({ ipState });
+      await refreshAllows();
+      return 'renewed';
+    }
+    if (answers.some(ip => ip !== known)) {
+      ipState = { v4: null, v6: [], v6Confirmed: null, ts: null };
+      await chrome.storage.session.set({ ipState });
+      await refreshAllows();
+    }
+    return 'unclear';
+  })().finally(() => {
+    checking = null;
+  });
+  return checking.then(r => (r === 'unclear' ? check() : r));
+}
+
 const needsPolling = () => rules.length > 0 || !!settings.lockdown?.enabled;
+const intervalMs = () => (INTERVALS.includes(settings.interval) ? settings.interval : DEFAULT_INTERVAL) * 1000;
 
 function schedulePoll(delay) {
   clearTimeout(pollTimer);
   if (!needsPolling() && delay > 0) return;
   pollTimer = setTimeout(async () => {
     try {
-      await check();
+      const full = intervalMs() >= FULL_EVERY_MS || Date.now() - lastFull >= FULL_EVERY_MS;
+      await (full ? check() : quickCheck());
     } catch (e) {
       console.error('IP check failed', e);
       await refreshAllows();
     } finally {
-      if (needsPolling()) schedulePoll(POLL_MS);
+      if (needsPolling()) schedulePoll(intervalMs());
     }
   }, delay);
 }
@@ -343,7 +397,9 @@ async function handle(msg) {
   switch (msg?.type) {
     case 'getStatus': {
       const { log = [] } = await chrome.storage.session.get('log');
-      return { ipState, rules, settings, allowedDomains, log, now: Date.now(), checking: !!checking };
+      const now = Date.now();
+      const services = describe([...V4_IDS, ...V6_IDS], health, now).map(s => ({ ...s, host: new URL(SERVICE_BY_ID[s.id].url).hostname }));
+      return { ipState, rules, settings, allowedDomains, log, services, now, checking: !!checking };
     }
     case 'checkNow':
       await check();
@@ -373,6 +429,10 @@ async function handle(msg) {
       const input = msg.settings || {};
       if ('log' in input) next.log = !!input.log;
       if ('webrtc' in input) next.webrtc = !!input.webrtc;
+      if ('interval' in input) {
+        if (!INTERVALS.includes(input.interval)) return { ok: false, error: 'invalidInterval' };
+        next.interval = input.interval;
+      }
       if ('lang' in input) {
         if (!LANGS.includes(input.lang)) return { ok: false, error: 'invalidLanguage' };
         next.lang = input.lang;

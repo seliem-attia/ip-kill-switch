@@ -55,6 +55,10 @@
       <p id="lockdown-msg" class="form-msg" role="alert"></p>
     </form>
     <hr>
+    <label for="interval-select" data-i18n="settingInterval"></label>
+    <select id="interval-select"></select>
+    <p class="muted" data-i18n="intervalHelp"></p>
+    <hr>
     <label for="lang-select" data-i18n="settingLanguage"></label>
     <select id="lang-select"></select>
     <hr>
@@ -72,6 +76,12 @@
     <h2 data-i18n="logTitle"></h2>
     <ul id="log" class="log"></ul>
     <button id="clear-log" type="button" class="secondary" data-i18n="btnClearLog"></button>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="servicesTitle"></h2>
+    <p class="muted" data-i18n="servicesHelp"></p>
+    <ul id="services" class="services"></ul>
   </section>
 
   <section class="card help">
