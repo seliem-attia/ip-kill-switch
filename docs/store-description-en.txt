@@ -1,0 +1,35 @@
+Your VPN drops, and the website you have open quietly keeps loading over your real connection. IP Kill Switch is made for that moment: the websites you choose open only while you are on your VPN or another IP address you trust.
+
+HOW IT WORKS
+1. Add the websites you want to protect.
+2. Connect your VPN and click “Use my current IP”. IP ranges work too.
+3. Done. Chrome keeps these websites blocked and opens them only while your IP address is confirmed as one you allowed.
+
+If your IP changes or can no longer be confirmed, the websites close. Once your VPN is back, blocked pages reopen on their own.
+
+WHAT YOU GET
+• Blocked by default: Chrome itself blocks protected websites, including their scripts and background requests. When in doubt, they stay closed.
+• Checked every second, or every 2, 5 or 10 seconds if you prefer
+• IPv4 and IPv6: if your VPN does not cover IPv6, protected websites stay closed
+• Kill switch for all websites (optional): nothing opens unless you are on your VPN’s IP
+• WebRTC protection (optional): stops WebRTC from revealing your real IP address to websites
+• Clear answers: a blocked page tells you why it is blocked and which IPs are allowed
+• The other way round, too: block websites on certain connections, for example at work
+• Languages: English, German, Persian, Russian and Japanese
+
+NEW IN 2.6
+• The blocked page now says exactly why a website is closed
+• You can edit your rules
+• The IP is checked every second again
+• The extension learns which IP services work on your connection and skips the ones that do not
+
+PRIVACY
+• No account, no ads, no tracking. The developer receives no data.
+• Your rules and settings stay on your device.
+• To find out your IP address, the extension asks public services (ipify.org, icanhazip.com, ident.me, checkip.amazonaws.com). Like any website you open, they see your IP address. Your rules and the websites you visit are not sent to them.
+• Open source. Read the full code here: https://github.com/seliem-attia/ip-kill-switch
+
+GOOD TO KNOW
+IP Kill Switch is not a VPN and does not hide your IP address. It protects this Chrome profile only, not other apps or browsers, and incognito windows only if you allow it there. After a VPN drop it usually takes about a second until the websites close, and longer if the IP services respond slowly. For the best protection, also turn on the kill switch in your VPN app.
+
+Questions or problems? https://github.com/seliem-attia/ip-kill-switch/issues
