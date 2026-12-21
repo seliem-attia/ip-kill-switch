@@ -1,6 +1,6 @@
 # Privacy policy – IP Kill Switch
 
-Last updated: 20 December 2026
+Last updated: 21 December 2026
 
 IP Kill Switch is a Chrome extension that opens websites you choose only while your public IP address matches your rules. This policy explains which data it handles.
 
@@ -8,6 +8,7 @@ IP Kill Switch is a Chrome extension that opens websites you choose only while y
 
 - **Your public IP address (IPv4 and IPv6).** To compare it with your rules, the extension asks public IP services for your current address: api.ipify.org, api6.ipify.org, ipv4.icanhazip.com, ipv6.icanhazip.com, checkip.amazonaws.com, v4.ident.me and v6.ident.me. Like any website, these services see the IP address the request comes from. The extension sends them nothing else. The result is kept only in Chrome's session memory and is deleted when Chrome closes.
 - **Your rules and settings** (websites, IP addresses or ranges, options). They are stored locally in Chrome (`chrome.storage.local`) and never leave your device unless you export them yourself.
+- **Which IP services work for you.** For each IP service the extension remembers how often it answered or failed, how fast it was and when it was last used, so it can skip services that do not work on your connection. This is stored locally in Chrome and never leaves your device. It contains no IP addresses and no websites.
 - **The optional block log.** Off by default. If you turn it on, it records which protected websites were blocked, in Chrome's session memory only, and it is deleted when Chrome closes or when you turn it off.
 
 ## What the extension does not do
