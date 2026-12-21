@@ -142,7 +142,7 @@
     "message": "So funktioniert es und das sind die Grenzen"
   },
   "help1": {
-    "message": "Geschützte Websites sind in Chrome selbst immer gesperrt. Sie öffnen nur, solange eine frische Prüfung, die alle 5 Sekunden wiederholt wird, bestätigt, dass deine öffentliche IP zu deinen Regeln passt. Schlägt eine Prüfung fehl, ändert sich deine IP oder lässt sie sich nicht bestätigen, sind sie sofort wieder gesperrt."
+    "message": "Geschützte Websites sind in Chrome selbst immer gesperrt. Sie öffnen nur, solange eine frische Prüfung, standardmäßig jede Sekunde, bestätigt, dass deine öffentliche IP zu deinen Regeln passt. Schlägt eine Prüfung fehl, ändert sich deine IP oder lässt sie sich nicht bestätigen, sind sie sofort wieder gesperrt."
   },
   "help2": {
     "message": "Hat deine Verbindung zusätzlich eine IPv6-Adresse, die nicht in einer „Nur über“-Regel steht, bleibt die Website gesperrt. So kann kein Datenverkehr am VPN vorbei abfließen."
@@ -212,5 +212,40 @@
   },
   "langAuto": {
     "message": "Automatisch (Sprache von Chrome, sonst Englisch)"
+  },
+  "settingInterval": {
+    "message": "Wie oft die IP geprüft wird"
+  },
+  "intervalOne": {
+    "message": "Jede Sekunde (empfohlen)"
+  },
+  "intervalMany": {
+    "message": "Alle $N$ Sekunden",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "intervalHelp": {
+    "message": "Schnelle Prüfungen fragen abwechselnd zwei IP-Dienste. Eine volle Prüfung mit allen Adressarten läuft alle 5 Sekunden."
+  },
+  "servicesTitle": {
+    "message": "IP-Dienste"
+  },
+  "servicesHelp": {
+    "message": "Die Erweiterung lernt, welche Dienste bei deiner Verbindung funktionieren. Ein Dienst, der immer wieder ausfällt, während andere antworten, wird pausiert und später erneut versucht. Davon verlässt nichts dein Gerät."
+  },
+  "serviceActive": {
+    "message": "funktioniert"
+  },
+  "servicePaused": {
+    "message": "pausiert"
+  },
+  "serviceUnknown": {
+    "message": "noch nicht genutzt"
+  },
+  "serviceSilent": {
+    "message": "keine Antwort (bei IPv6 normal, wenn es kein IPv6 gibt)"
   }
 }

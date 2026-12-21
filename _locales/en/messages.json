@@ -142,7 +142,7 @@
     "message": "How it works and its limits"
   },
   "help1": {
-    "message": "Protected websites are always blocked by Chrome itself. They open only while a fresh check, repeated every 5 seconds, confirms that your public IP address matches your rules. If a check fails, your IP changes, or the IP cannot be confirmed, they are blocked again at once."
+    "message": "Protected websites are always blocked by Chrome itself. They open only while a fresh check, repeated every second by default, confirms that your public IP address matches your rules. If a check fails, your IP changes, or the IP cannot be confirmed, they are blocked again at once."
   },
   "help2": {
     "message": "If your connection also has an IPv6 address that is not part of an “only while on” rule, the website stays blocked, so that traffic cannot leave outside your VPN."
@@ -212,5 +212,40 @@
   },
   "langAuto": {
     "message": "Automatic (Chrome language, otherwise English)"
+  },
+  "settingInterval": {
+    "message": "How often the IP is checked"
+  },
+  "intervalOne": {
+    "message": "Every second (recommended)"
+  },
+  "intervalMany": {
+    "message": "Every $N$ seconds",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "intervalHelp": {
+    "message": "Quick checks ask two IP services in turn. A full check with all address types runs every 5 seconds."
+  },
+  "servicesTitle": {
+    "message": "IP services"
+  },
+  "servicesHelp": {
+    "message": "The extension learns which services work on your connection. A service that keeps failing while others answer is paused and tried again later. Nothing about this leaves your device."
+  },
+  "serviceActive": {
+    "message": "working"
+  },
+  "servicePaused": {
+    "message": "paused"
+  },
+  "serviceUnknown": {
+    "message": "not used yet"
+  },
+  "serviceSilent": {
+    "message": "no answer (for IPv6 this is normal without IPv6)"
   }
 }

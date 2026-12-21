@@ -135,3 +135,28 @@ langSelect.addEventListener('change', async () => {
   await send({ type: 'setSettings', settings: { lang: langSelect.value } });
   location.reload();
 });
+
+// ---------- Check interval ----------
+const intervalSelect = document.getElementById('interval-select');
+for (const n of [1, 2, 5, 10]) {
+  intervalSelect.append(el('option', { value: String(n), text: n === 1 ? t('intervalOne') : t('intervalMany', [String(n)]) }));
+}
+chrome.storage.local.get('settings').then(({ settings }) => { intervalSelect.value = String(settings?.interval || 1); });
+intervalSelect.addEventListener('change', async () => {
+  await send({ type: 'setSettings', settings: { interval: Number(intervalSelect.value) } });
+});
+
+// ---------- IP services ----------
+function renderServices(list) {
+  const ul = document.getElementById('services');
+  ul.replaceChildren(...(list || []).map(s => {
+    const label = t({ paused: 'servicePaused', active: 'serviceActive', silent: 'serviceSilent' }[s.state] || 'serviceUnknown');
+    const detail = s.state === 'active' && s.ms != null ? ` · ${s.ms} ms` : '';
+    return el('li', {}, [
+      el('span', { class: 'mono', dir: 'ltr', text: s.host }),
+      el('span', { class: 'pill small ' + (s.state === 'paused' ? 'bad' : s.state === 'active' ? 'ok' : ''), text: label + detail })
+    ]);
+  }));
+}
+setInterval(async () => renderServices((await send({ type: 'getStatus' }))?.services), 2000);
+send({ type: 'getStatus' }).then(st => renderServices(st?.services));
