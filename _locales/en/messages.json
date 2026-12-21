@@ -195,9 +195,6 @@
   "settingWebrtc": {
     "message": "Stop WebRTC from revealing my real IP address (Chrome will ask for permission)"
   },
-  "blockedReasonLockdown": {
-    "message": "The kill switch for all websites is on. Websites open only while your IP address is one of your trusted IPs. Right now it is not, or your IP could not be confirmed."
-  },
   "lockdownOn": {
     "message": "Kill switch for all websites is on"
   },
@@ -247,5 +244,50 @@
   },
   "serviceSilent": {
     "message": "no answer (for IPv6 this is normal without IPv6)"
+  },
+  "reasonNotOn": {
+    "message": "You are not on your VPN IP"
+  },
+  "reasonNotOnText": {
+    "message": "This website opens only on the IP addresses you allowed. Connect your VPN, or add your current IP to the rule if you trust it."
+  },
+  "reasonLockdownText": {
+    "message": "The kill switch for all websites is on. Websites open only on your trusted IP addresses. Connect your VPN to continue."
+  },
+  "reasonIPv6": {
+    "message": "Your IPv6 address is not on your list"
+  },
+  "reasonIPv6Text": {
+    "message": "Your IPv4 address is allowed, but your IPv6 address is not. Your VPN may not cover IPv6. Turn on IPv6 in your VPN or turn IPv6 off, or add the address if it belongs to your VPN."
+  },
+  "reasonBlockedOn": {
+    "message": "Blocked on your current IP"
+  },
+  "reasonBlockedOnText": {
+    "message": "You chose to keep this website closed on this IP address. It opens as soon as you are on a different one, for example your VPN."
+  },
+  "reasonUnconfirmedText": {
+    "message": "Your IP address could not be confirmed yet. This website stays closed until it is."
+  },
+  "allowedIps": {
+    "message": "Allowed"
+  },
+  "blockedIps": {
+    "message": "Blocked on"
+  },
+  "btnEdit": {
+    "message": "Edit"
+  },
+  "btnCancel": {
+    "message": "Cancel"
+  },
+  "editTitle": {
+    "message": "Edit rule"
+  },
+  "errRuleGone": {
+    "message": "This rule no longer exists."
+  },
+  "badgeNotTrusted": {
+    "message": "IP Kill Switch: not on a trusted IP, all websites are blocked"
   }
 }

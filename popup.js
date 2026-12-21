@@ -6,15 +6,19 @@ async function refresh() {
   status = await send({ type: 'getStatus' });
   if (!status) return;
   renderStatus(document.getElementById('status'), status);
-  renderRules(document.getElementById('rules'), status, async id => {
-    await send({ type: 'deleteRule', id });
-    refresh();
+  renderRules(document.getElementById('rules'), status, {
+    onEdit: rule => ruleForm.edit(rule),
+    onDelete: async id => {
+      await send({ type: 'deleteRule', id });
+      ruleForm.stopEdit(id);
+      refresh();
+    }
   });
 }
 
 await loadLanguage();
 localize();
-setupRuleForm(document.getElementById('rule-form'), () => status, refresh);
+const ruleForm = setupRuleForm(document.getElementById('rule-form'), () => status, refresh);
 document.getElementById('check-now').addEventListener('click', async e => {
   e.target.disabled = true;
   await send({ type: 'checkNow' });

@@ -195,9 +195,6 @@
   "settingWebrtc": {
     "message": "Не позволять WebRTC раскрывать мой настоящий IP-адрес (Chrome запросит разрешение)"
   },
-  "blockedReasonLockdown": {
-    "message": "Kill switch для всех сайтов включён. Сайты открываются, только пока ваш IP-адрес входит в число доверенных. Сейчас это не так, или ваш IP не удалось подтвердить."
-  },
   "lockdownOn": {
     "message": "Kill switch для всех сайтов включён"
   },
@@ -247,5 +244,50 @@
   },
   "serviceSilent": {
     "message": "нет ответа (для IPv6 это нормально без IPv6)"
+  },
+  "reasonNotOn": {
+    "message": "Вы не на IP своего VPN"
+  },
+  "reasonNotOnText": {
+    "message": "Этот сайт открывается только на разрешённых вами IP-адресах. Подключите VPN или добавьте текущий IP в правило, если доверяете ему."
+  },
+  "reasonLockdownText": {
+    "message": "Kill switch для всех сайтов включён. Сайты открываются только на доверенных IP-адресах. Подключите VPN, чтобы продолжить."
+  },
+  "reasonIPv6": {
+    "message": "Вашего IPv6-адреса нет в списке"
+  },
+  "reasonIPv6Text": {
+    "message": "Ваш IPv4-адрес разрешён, а IPv6-адрес нет. Возможно, ваш VPN не охватывает IPv6. Включите IPv6 в VPN или отключите IPv6, либо добавьте адрес, если он принадлежит вашему VPN."
+  },
+  "reasonBlockedOn": {
+    "message": "Заблокировано на вашем текущем IP"
+  },
+  "reasonBlockedOnText": {
+    "message": "Вы указали, что этот сайт закрыт на этом IP-адресе. Он откроется, как только у вас будет другой, например через VPN."
+  },
+  "reasonUnconfirmedText": {
+    "message": "Ваш IP-адрес пока не удалось подтвердить. До этого сайт остаётся закрытым."
+  },
+  "allowedIps": {
+    "message": "Разрешены"
+  },
+  "blockedIps": {
+    "message": "Блокируется на"
+  },
+  "btnEdit": {
+    "message": "Изменить"
+  },
+  "btnCancel": {
+    "message": "Отмена"
+  },
+  "editTitle": {
+    "message": "Изменить правило"
+  },
+  "errRuleGone": {
+    "message": "Этого правила больше нет."
+  },
+  "badgeNotTrusted": {
+    "message": "IP Kill Switch: IP не доверенный, все сайты заблокированы"
   }
 }

@@ -195,9 +195,6 @@
   "settingWebrtc": {
     "message": "Verhindern, dass WebRTC meine echte IP-Adresse verrät (Chrome fragt nach der Berechtigung)"
   },
-  "blockedReasonLockdown": {
-    "message": "Der Kill Switch für alle Websites ist an. Websites öffnen nur, solange deine IP-Adresse zu deinen vertrauten IPs gehört. Das ist gerade nicht der Fall, oder deine IP konnte nicht bestätigt werden."
-  },
   "lockdownOn": {
     "message": "Kill Switch für alle Websites ist an"
   },
@@ -247,5 +244,50 @@
   },
   "serviceSilent": {
     "message": "keine Antwort (bei IPv6 normal, wenn es kein IPv6 gibt)"
+  },
+  "reasonNotOn": {
+    "message": "Du bist nicht auf deiner VPN-IP"
+  },
+  "reasonNotOnText": {
+    "message": "Diese Website öffnet nur auf den IP-Adressen, die du erlaubt hast. Verbinde dein VPN, oder nimm deine aktuelle IP in die Regel auf, wenn du ihr vertraust."
+  },
+  "reasonLockdownText": {
+    "message": "Der Kill Switch für alle Websites ist an. Websites öffnen nur auf deinen vertrauten IP-Adressen. Verbinde dein VPN, um weiterzumachen."
+  },
+  "reasonIPv6": {
+    "message": "Deine IPv6-Adresse steht nicht auf deiner Liste"
+  },
+  "reasonIPv6Text": {
+    "message": "Deine IPv4-Adresse ist erlaubt, deine IPv6-Adresse aber nicht. Möglicherweise deckt dein VPN IPv6 nicht ab. Schalte IPv6 im VPN ein oder IPv6 ganz aus, oder trage die Adresse ein, wenn sie zu deinem VPN gehört."
+  },
+  "reasonBlockedOn": {
+    "message": "Auf deiner aktuellen IP gesperrt"
+  },
+  "reasonBlockedOnText": {
+    "message": "Du hast festgelegt, dass diese Website auf dieser IP-Adresse gesperrt bleibt. Sie öffnet, sobald du eine andere hast, zum Beispiel über dein VPN."
+  },
+  "reasonUnconfirmedText": {
+    "message": "Deine IP-Adresse konnte noch nicht bestätigt werden. Bis dahin bleibt diese Website gesperrt."
+  },
+  "allowedIps": {
+    "message": "Erlaubt"
+  },
+  "blockedIps": {
+    "message": "Gesperrt auf"
+  },
+  "btnEdit": {
+    "message": "Bearbeiten"
+  },
+  "btnCancel": {
+    "message": "Abbrechen"
+  },
+  "editTitle": {
+    "message": "Regel bearbeiten"
+  },
+  "errRuleGone": {
+    "message": "Diese Regel gibt es nicht mehr."
+  },
+  "badgeNotTrusted": {
+    "message": "IP Kill Switch: keine vertraute IP, alle Websites sind gesperrt"
   }
 }

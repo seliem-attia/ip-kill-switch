@@ -16,7 +16,7 @@
   </section>
 
   <section class="card">
-    <h2 data-i18n="addTitle"></h2>
+    <h2 id="form-title" data-i18n="addTitle"></h2>
     <form id="rule-form" novalidate>
       <label for="domains" data-i18n="domainsLabel"></label>
       <input id="domains" dir="ltr" autocomplete="off" data-i18n-placeholder="domainsPlaceholder">
@@ -30,6 +30,7 @@
       <div class="row">
         <button id="use-ip" type="button" class="secondary" data-i18n="btnUseCurrentIP"></button>
         <button type="submit" data-i18n="btnAdd"></button>
+        <button id="cancel-edit" type="button" class="secondary" data-i18n="btnCancel" hidden></button>
       </div>
       <p class="form-msg" role="alert"></p>
     </form>
