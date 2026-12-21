@@ -195,9 +195,6 @@
   "settingWebrtc": {
     "message": "جلوگیری از افشای IP واقعی من توسط WebRTC (Chrome برای آن اجازه می‌خواهد)"
   },
-  "blockedReasonLockdown": {
-    "message": "Kill switch برای همه وب‌سایت‌ها روشن است. وب‌سایت‌ها فقط وقتی باز می‌شوند که آدرس IP شما جزو IPهای مورد اعتمادتان باشد. اکنون این‌طور نیست، یا IP شما قابل تأیید نبود."
-  },
   "lockdownOn": {
     "message": "Kill switch برای همه وب‌سایت‌ها روشن است"
   },
@@ -247,5 +244,50 @@
   },
   "serviceSilent": {
     "message": "بدون پاسخ (برای IPv6 بدون IPv6 عادی است)"
+  },
+  "reasonNotOn": {
+    "message": "شما روی IP مربوط به VPN خود نیستید"
+  },
+  "reasonNotOnText": {
+    "message": "این وب‌سایت فقط روی آدرس‌های IP مجاز شما باز می‌شود. VPN خود را وصل کنید، یا اگر به IP فعلی خود اعتماد دارید آن را به قانون اضافه کنید."
+  },
+  "reasonLockdownText": {
+    "message": "Kill switch برای همه وب‌سایت‌ها روشن است. وب‌سایت‌ها فقط روی آدرس‌های IP مورد اعتماد شما باز می‌شوند. برای ادامه، VPN خود را وصل کنید."
+  },
+  "reasonIPv6": {
+    "message": "آدرس IPv6 شما در فهرست نیست"
+  },
+  "reasonIPv6Text": {
+    "message": "آدرس IPv4 شما مجاز است، اما آدرس IPv6 نه. شاید VPN شما IPv6 را پوشش نمی‌دهد. IPv6 را در VPN روشن کنید یا IPv6 را خاموش کنید، یا اگر آدرس متعلق به VPN شماست آن را اضافه کنید."
+  },
+  "reasonBlockedOn": {
+    "message": "روی IP فعلی شما مسدود است"
+  },
+  "reasonBlockedOnText": {
+    "message": "شما تعیین کرده‌اید که این وب‌سایت روی این آدرس IP بسته بماند. به‌محض اینکه IP دیگری داشته باشید، مثلاً با VPN، باز می‌شود."
+  },
+  "reasonUnconfirmedText": {
+    "message": "آدرس IP شما هنوز تأیید نشده است. تا آن زمان این وب‌سایت بسته می‌ماند."
+  },
+  "allowedIps": {
+    "message": "مجاز"
+  },
+  "blockedIps": {
+    "message": "مسدود روی"
+  },
+  "btnEdit": {
+    "message": "ویرایش"
+  },
+  "btnCancel": {
+    "message": "لغو"
+  },
+  "editTitle": {
+    "message": "ویرایش قانون"
+  },
+  "errRuleGone": {
+    "message": "این قانون دیگر وجود ندارد."
+  },
+  "badgeNotTrusted": {
+    "message": "IP Kill Switch: IP مورد اعتماد نیست، همه وب‌سایت‌ها مسدود هستند"
   }
 }

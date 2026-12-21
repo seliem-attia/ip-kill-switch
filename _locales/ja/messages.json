@@ -195,9 +195,6 @@
   "settingWebrtc": {
     "message": "WebRTC による実際の IP アドレスの漏えいを防ぐ（Chrome が許可を求めます）"
   },
-  "blockedReasonLockdown": {
-    "message": "すべてのサイトのキルスイッチがオンです。IP アドレスが信頼できる IP のいずれかであるときだけサイトが開きます。今はそうではないか、IP を確認できませんでした。"
-  },
   "lockdownOn": {
     "message": "すべてのサイトのキルスイッチがオンです"
   },
@@ -247,5 +244,50 @@
   },
   "serviceSilent": {
     "message": "応答なし（IPv6 がない環境では IPv6 では正常です）"
+  },
+  "reasonNotOn": {
+    "message": "VPN の IP に接続していません"
+  },
+  "reasonNotOnText": {
+    "message": "このサイトは、許可した IP アドレスでのみ開きます。VPN に接続するか、現在の IP を信頼できる場合はルールに追加してください。"
+  },
+  "reasonLockdownText": {
+    "message": "すべてのサイトのキルスイッチがオンです。サイトは信頼できる IP アドレスでのみ開きます。続けるには VPN に接続してください。"
+  },
+  "reasonIPv6": {
+    "message": "IPv6 アドレスがリストにありません"
+  },
+  "reasonIPv6Text": {
+    "message": "IPv4 アドレスは許可されていますが、IPv6 アドレスは許可されていません。VPN が IPv6 に対応していない可能性があります。VPN で IPv6 を有効にするか、IPv6 をオフにするか、VPN のアドレスであれば追加してください。"
+  },
+  "reasonBlockedOn": {
+    "message": "現在の IP ではブロックされます"
+  },
+  "reasonBlockedOnText": {
+    "message": "この IP アドレスではこのサイトを閉じておくよう設定されています。VPN などで別の IP になると開きます。"
+  },
+  "reasonUnconfirmedText": {
+    "message": "IP アドレスをまだ確認できていません。確認できるまでこのサイトは閉じたままです。"
+  },
+  "allowedIps": {
+    "message": "許可"
+  },
+  "blockedIps": {
+    "message": "ブロック対象"
+  },
+  "btnEdit": {
+    "message": "編集"
+  },
+  "btnCancel": {
+    "message": "キャンセル"
+  },
+  "editTitle": {
+    "message": "ルールを編集"
+  },
+  "errRuleGone": {
+    "message": "このルールはもう存在しません。"
+  },
+  "badgeNotTrusted": {
+    "message": "IP Kill Switch：信頼できる IP ではないため、すべてのサイトをブロック中"
   }
 }

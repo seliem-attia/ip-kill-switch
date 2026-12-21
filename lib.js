@@ -340,3 +340,31 @@ export function safeHttpUrl(s) {
     return null;
   }
 }
+
+// Why a host is blocked right now, for the blocked page. Returns null if it may load.
+//   unconfirmed: no fresh, confirmed IP
+//   notOn:       the current IP is not in the list of allowed IPs
+//   ipv6:        IPv4 is in the list, but an IPv6 address is not
+//   blockedOn:   the current IP is one the rule blocks
+function listReason(ips, ipState) {
+  const outside = currentAddresses(ipState).filter(a => !ipInList(a, ips));
+  if (!outside.length) return null;
+  const onlyV6 = !!ipState.v4 && !outside.includes(ipState.v4);
+  return { type: onlyV6 ? 'ipv6' : 'notOn', ips };
+}
+
+export function lockdownReason(settings, ipState, now) {
+  if (lockdownPasses(settings, ipState, now)) return null;
+  if (!isFresh(ipState, now)) return { type: 'unconfirmed', ips: [] };
+  return { ...listReason(settings.lockdown.ips, ipState), lockdown: true };
+}
+
+export function blockReason(host, rules, ipState, now, settings) {
+  if (hostAllowed(host, rules, ipState, now, settings)) return null;
+  if (!isFresh(ipState, now)) return { type: 'unconfirmed', ips: [] };
+  const lock = lockdownReason(settings, ipState, now);
+  if (lock) return lock;
+  const rule = rules.find(r => r.domains.some(d => domainCovers(d, host)) && !rulePasses(r, ipState, now));
+  if (rule.mode === 'neverOn') return { type: 'blockedOn', ips: rule.ips };
+  return listReason(rule.ips, ipState);
+}

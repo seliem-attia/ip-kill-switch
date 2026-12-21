@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   STALE_MS, parseIPv4, parseIPv6, parseCidr, ipInList, normalizeDomain, domainCovers,
   validateRule, migrateLegacyRules, rulePasses, hostAllowed, computeAllowedDomains,
-  buildBlockRules, buildAllowRules, safeHttpUrl, isFresh, lockdownPasses, validateLockdown
+  buildBlockRules, buildAllowRules, safeHttpUrl, isFresh, lockdownPasses, validateLockdown, blockReason
 } from '../lib.js';
 
 const NOW = 1_000_000;
@@ -144,4 +144,20 @@ test('global kill switch', () => {
   assert.ok(hostAllowed('a.com', rules, state('203.0.113.9'), NOW, settings));
   assert.equal(validateLockdown({ enabled: true, ips: '' }).ok, false);
   assert.equal(validateLockdown({ enabled: false, ips: '' }).ok, true);
+});
+
+test('blockReason explains why a host is closed', () => {
+  const on = [rule('a.com', '203.0.113.0/24', 'onlyOn')];
+  const why = (rules, st, settings) => blockReason('a.com', rules, st, NOW, settings);
+  assert.equal(why(on, state('203.0.113.5')), null);
+  assert.equal(why(on, state(null)).type, 'unconfirmed');
+  assert.deepEqual(why(on, state('198.51.100.1')), { type: 'notOn', ips: ['203.0.113.0/24'] });
+  assert.equal(why(on, state('203.0.113.5', ['2001:db8::1'])).type, 'ipv6');
+  assert.equal(why(on, state('198.51.100.1', ['2001:db8::1'])).type, 'notOn');
+  assert.equal(why([rule('a.com', '198.51.100.1', 'neverOn')], state('198.51.100.1')).type, 'blockedOn');
+  const lock = { lockdown: { enabled: true, ips: ['203.0.113.0/24'] } };
+  assert.equal(why([], state('198.51.100.1'), lock).lockdown, true);
+  assert.equal(why([], state('203.0.113.5'), lock), null);
+  // Several rules: the reason comes from the one that fails.
+  assert.equal(why([...on, rule('a.com', '203.0.113.5', 'neverOn')], state('203.0.113.5')).type, 'blockedOn');
 });

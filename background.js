@@ -326,7 +326,7 @@ function updateBadge(now) {
   const ok = isFresh(ipState, now) && lockdownPasses(settings, ipState, now);
   chrome.action.setBadgeText({ text: ok ? ' ' : '!' }); // a plain space shows a small coloured dot
   chrome.action.setBadgeBackgroundColor({ color: ok ? '#1a7f37' : '#cf222e' });
-  chrome.action.setTitle({ title: msg(ok ? 'badgeOk' : 'badgeUnknown') });
+  chrome.action.setTitle({ title: msg(ok ? 'badgeOk' : isFresh(ipState, now) ? 'badgeNotTrusted' : 'badgeUnknown') });
 }
 
 // ---------- WebRTC ----------
@@ -408,6 +408,13 @@ async function handle(msg) {
       const v = validateRule({ ...msg.rule, id: undefined });
       if (!v.ok) return v;
       await saveRules([...rules, v.rule]);
+      return { ok: true };
+    }
+    case 'updateRule': {
+      if (!rules.some(r => r.id === msg.id)) return { ok: false, error: 'ruleGone' };
+      const v = validateRule({ ...msg.rule, id: msg.id });
+      if (!v.ok) return v;
+      await saveRules(rules.map(r => (r.id === msg.id ? v.rule : r)));
       return { ok: true };
     }
     case 'deleteRule':

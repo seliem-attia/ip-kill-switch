@@ -15,6 +15,10 @@ WHY PEOPLE USE IT
 • Keep work or account logins tied to one network
 • Block distracting or risky sites on certain connections
 
+WHAT’S NEW IN 2.6
+• The blocked page says exactly why a website is closed, for example because you are not on your VPN’s IP or because your IPv6 address is outside it
+• Rules can be edited
+
 WHAT’S NEW IN 2.5
 • Checks your IP every second again (or every 2, 5 or 10 seconds, your choice)
 • Learns which IP services work on your connection, skips broken ones and tries them again later

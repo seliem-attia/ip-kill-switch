@@ -1,6 +1,6 @@
 // Helpers shared by popup, options and blocked page. Everything is built with
 // textContent; no user data ever goes through innerHTML.
-import { isFresh, rulePasses, lockdownPasses } from './lib.js';
+import { isFresh, rulePasses, lockdownPasses, lockdownReason } from './lib.js';
 
 export const LANGUAGES = ['en', 'de', 'fa', 'ru', 'ja'];
 const RTL = ['fa'];
@@ -75,14 +75,18 @@ export function icon(name, size = 16) {
   return svg;
 }
 
-// Fills the status block (pill, IPv4, IPv6, last check).
-export function renderStatus(container, status) {
+const REASON_TITLE = { notOn: 'reasonNotOn', ipv6: 'reasonIPv6', blockedOn: 'reasonBlockedOn' };
+
+// Fills the status block (pill, IPv4, IPv6, last check). `reason` says why
+// something is blocked although the IP is confirmed, see blockReason in lib.js.
+export function renderStatus(container, status, reason = lockdownReason(status.settings, status.ipState, status.now)) {
   container.replaceChildren();
   const { ipState, rules, now, checking } = status;
   const fresh = isFresh(ipState, now);
   let pillClass = 'pill bad';
   let pillText = t('statusUnknown');
-  if (fresh) { pillClass = 'pill ok'; pillText = t('statusOk'); }
+  if (fresh && REASON_TITLE[reason?.type]) pillText = t(REASON_TITLE[reason.type]);
+  else if (fresh) { pillClass = 'pill ok'; pillText = t('statusOk'); }
   else if (checking || !ipState?.ts) { pillClass = 'pill wait'; pillText = t('statusChecking'); }
   container.append(el('div', { class: pillClass, role: 'status', text: pillText }));
   if (status.settings?.lockdown?.enabled) container.append(el('p', { class: 'muted with-icon' }, [icon('lock'), t('lockdownOn')]));
@@ -92,6 +96,12 @@ export function renderStatus(container, status) {
     el('dt', { text: t('ipv4') }), el('dd', { class: 'mono', dir: 'ltr', text: ipState?.v4 || t('notConfirmed') }),
     el('dt', { text: t('ipv6') }), el('dd', { class: 'mono', dir: 'ltr', text: v6 })
   ]);
+  if (reason?.ips?.length) {
+    grid.append(
+      el('dt', { text: t(reason.type === 'blockedOn' ? 'blockedIps' : 'allowedIps') }),
+      el('dd', { class: 'mono', dir: 'ltr', text: reason.ips.join(', ') })
+    );
+  }
   container.append(grid);
   if (ipState?.ts) {
     const secs = Math.max(0, Math.round((now - ipState.ts) / 1000));
@@ -99,15 +109,20 @@ export function renderStatus(container, status) {
   }
 }
 
-export function renderRules(list, status, onDelete) {
-  list.replaceChildren();
+export function renderRules(list, status, { onDelete, onEdit }) {
   const { rules, ipState, now } = status;
+  // Rebuild only when something changed, so a click is never lost to a refresh.
+  const isOpen = rule => rulePasses(rule, ipState, now) && lockdownPasses(status.settings, ipState, now);
+  const signature = JSON.stringify(rules.map(r => [r, isOpen(r)]));
+  if (list.dataset.signature === signature) return;
+  list.dataset.signature = signature;
+  list.replaceChildren();
   if (!rules.length) {
     list.append(el('li', { class: 'muted', text: t('rulesEmpty') }));
     return;
   }
   for (const rule of rules) {
-    const open = rulePasses(rule, ipState, now) && lockdownPasses(status.settings, ipState, now);
+    const open = isOpen(rule);
     list.append(el('li', { class: 'rule' }, [
       el('div', { class: 'rule-head' }, [
         el('strong', { class: 'mono', dir: 'ltr', text: rule.domains.join(', ') }),
@@ -117,10 +132,13 @@ export function renderRules(list, status, onDelete) {
         document.createTextNode(t(rule.mode === 'onlyOn' ? 'ruleOnlyOn' : 'ruleNeverOn') + ' '),
         el('span', { class: 'mono', dir: 'ltr', text: rule.ips.join(', ') })
       ]),
-      el('button', {
-        class: 'link danger', type: 'button', text: t('btnDelete'),
-        onclick: () => { if (confirm(t('deleteConfirm'))) onDelete(rule.id); }
-      })
+      el('div', { class: 'rule-actions' }, [
+        el('button', { class: 'link', type: 'button', text: t('btnEdit'), onclick: () => onEdit(rule) }),
+        el('button', {
+          class: 'link danger', type: 'button', text: t('btnDelete'),
+          onclick: () => { if (confirm(t('deleteConfirm'))) onDelete(rule.id); }
+        })
+      ])
     ]));
   }
 }
@@ -128,12 +146,41 @@ export function renderRules(list, status, onDelete) {
 export function errorText(error) {
   if (error === 'invalidDomain') return t('errInvalidDomain');
   if (error === 'invalidIP') return t('errInvalidIP');
+  if (error === 'ruleGone') return t('errRuleGone');
   return t('errGeneric', [String(error || '')]);
 }
 
 // Wires up the "protect a website" form. `refresh` reloads the status.
+// The same form edits a rule: edit(rule) fills it, stopEdit(id) leaves edit mode.
 export function setupRuleForm(form, getStatus, refresh) {
   const msg = form.querySelector('.form-msg');
+  const title = document.getElementById('form-title');
+  const submit = form.querySelector('[type=submit]');
+  const cancel = form.querySelector('#cancel-edit');
+  let editing = null;
+
+  function setEditing(id) {
+    editing = id;
+    title.textContent = t(id ? 'editTitle' : 'addTitle');
+    submit.textContent = t(id ? 'btnSave' : 'btnAdd');
+    cancel.hidden = !id;
+  }
+  function edit(rule) {
+    form.querySelector('#domains').value = rule.domains.join(', ');
+    form.querySelector('#ips').value = rule.ips.join(', ');
+    form.querySelector('#mode').value = rule.mode;
+    msg.textContent = '';
+    setEditing(rule.id);
+    title.scrollIntoView({ block: 'start' });
+    form.querySelector('#domains').focus({ preventScroll: true });
+  }
+  function stopEdit(id) {
+    if (!editing || (id && id !== editing)) return;
+    form.reset();
+    msg.textContent = '';
+    setEditing(null);
+  }
+  cancel.addEventListener('click', () => stopEdit());
   form.querySelector('#use-ip').addEventListener('click', () => {
     const s = getStatus();
     if (!s || !isFresh(s.ipState, s.now)) { msg.textContent = t('errNoCurrentIP'); msg.className = 'form-msg error'; return; }
@@ -149,10 +196,12 @@ export function setupRuleForm(form, getStatus, refresh) {
       ips: form.querySelector('#ips').value,
       mode: form.querySelector('#mode').value
     };
-    const res = await send({ type: 'addRule', rule });
+    const wasEditing = editing;
+    const res = await send(wasEditing ? { type: 'updateRule', id: wasEditing, rule } : { type: 'addRule', rule });
     if (res?.ok) {
       form.reset();
-      msg.textContent = t('added');
+      setEditing(null);
+      msg.textContent = t(wasEditing ? 'saved' : 'added');
       msg.className = 'form-msg success';
       refresh();
     } else {
@@ -160,4 +209,5 @@ export function setupRuleForm(form, getStatus, refresh) {
       msg.className = 'form-msg error';
     }
   });
+  return { edit, stopEdit };
 }
